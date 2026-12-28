@@ -1,0 +1,39 @@
+name: Republicar Conecta News 1.1 FINAL (temporario)
+
+on:
+  push:
+    branches: [main]
+    paths: ['conecta-news-v11-final.zip']
+
+permissions:
+  contents: write
+
+jobs:
+  republicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Substituir conteudo pelo ZIP mantendo README
+        run: |
+          set -euo pipefail
+          unzip -l conecta-news-v11-final.zip
+          rm -rf /tmp/conecta-unzip
+          mkdir -p /tmp/conecta-unzip
+          unzip -q conecta-news-v11-final.zip -d /tmp/conecta-unzip
+          test -d /tmp/conecta-unzip/conecta-news-v11
+          test -f /tmp/conecta-unzip/conecta-news-v11/index.html
+          test -f /tmp/conecta-unzip/conecta-news-v11/css/style/style.css
+          test -f /tmp/conecta-unzip/conecta-news-v11/js/script/script.js
+          test -f /tmp/conecta-unzip/conecta-news-v11/assets/icons/logo-emblema.png
+          find /tmp/conecta-unzip/conecta-news-v11 -type d -name _reserva -prune -exec rm -rf {} +
+          cp README.md /tmp/README-preservado.md
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/conecta-unzip/conecta-news-v11/. .
+          rm -rf _reserva .github conecta-news-v11-final.zip
+          cp /tmp/README-preservado.md README.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Republicar Conecta News 1.1 FINAL (tela limpa, emblema a esquerda)"
+          git push origin HEAD:main
