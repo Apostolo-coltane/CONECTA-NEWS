@@ -1,23 +1,170 @@
 <!doctype html>
-<html lang="pt-BR"><head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#0a5d9b">
-  <title>Conecta News | Agenda Virtual Inteligente</title><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="assets/icons/favicon.png"><link rel="apple-touch-icon" href="assets/icons/icon-192.png"><link rel="stylesheet" href="css/style/style.css">
-</head><body>
-  <section class="welcome-screen" id="telaBoasVindas" aria-labelledby="welcome-title"><div class="welcome-card"><p class="eyebrow">Ecossistema Cristo Reina MOMSOE</p><h1 id="welcome-title">CONECTA NEWS</h1><p class="subtitle">Agenda Virtual Inteligente</p><img src="assets/icons/icon-512.jpg" alt="Ícone do Conecta News" class="welcome-logo"><p class="welcome-copy">Organize compromissos, contatos e anotações em um só lugar.</p><button type="button" class="primary-button" id="btnIniciar">Iniciar</button></div></section>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a5d9b">
+  <title>Conecta News | Agenda Virtual Inteligente</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="assets/icons/favicon.png">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style/style.css">
+</head>
+<body>
+  <section class="welcome-screen" id="telaBoasVindas" aria-labelledby="welcome-title">
+    <div class="welcome-card">
+      <p class="eyebrow">Ecossistema Cristo Reina MOMSOE</p>
+      <h1 id="welcome-title">CONECTA NEWS</h1>
+      <p class="subtitle">Agenda Virtual Inteligente</p>
+      <img src="assets/icons/icon-512.jpg" alt="Ícone do Conecta News" class="welcome-logo">
+      <p class="welcome-copy">Organize compromissos, contatos e anotações em um só lugar.</p>
+      <button type="button" class="primary-button" id="btnIniciar">Iniciar</button>
+    </div>
+  </section>
+
   <div class="app-shell" id="appShell" hidden>
-    <header class="app-header"><button type="button" class="menu-button" id="btnMenu" aria-label="Abrir menu" aria-controls="menuLateral" aria-expanded="false">☰</button><div class="app-title"><h1>CONECTA NEWS</h1><p>Agenda Virtual Inteligente</p></div><time class="current-time" id="dataHora" aria-live="polite"></time></header>
-    <aside class="side-menu" id="menuLateral" aria-label="Menu principal" aria-hidden="true"><div class="side-menu-heading"><strong>Menu</strong><button type="button" id="btnFecharMenu" aria-label="Fechar menu">×</button></div><nav><button type="button" class="nav-button active" data-target="telaInicio">⌂ <span>Início</span></button><button type="button" class="nav-button" data-target="telaContatos">👥 <span>Contatos</span></button><button type="button" class="nav-button" data-target="telaAgenda">📅 <span>Agenda</span></button><button type="button" class="nav-button" data-target="telaNotas">📝 <span>Anotações</span></button><button type="button" class="nav-button" data-target="telaCalendario">🗓 <span>Calendário</span></button><button type="button" class="nav-button" data-target="telaConfig">⚙ <span>Configurações</span></button><button type="button" class="nav-button" id="btnToggleTema">🎨 <span>Tema</span></button></nav></aside><div class="menu-backdrop" id="menuBackdrop" hidden></div>
+    <header class="app-header">
+      <div class="app-brand">
+        <img src="assets/icons/logo-emblema.png" alt="" class="app-logo" width="48" height="48">
+        <div class="app-title">
+          <h1>CONECTA NEWS</h1>
+          <p>Agenda Virtual Inteligente</p>
+        </div>
+      </div>
+      <time class="current-time" id="dataHora" aria-live="polite"></time>
+    </header>
+
+
+    <p class="storage-warning" id="avisoArmazenamento" hidden>
+      ⚠ Este navegador não está guardando os dados (pode acontecer ao abrir pelo
+      visualizador do WhatsApp). Para não perder nada, baixe o arquivo e abra-o
+      no navegador do celular, ou use a versão publicada.
+    </p>
+
     <main id="appContainer">
-      <section id="telaInicio" class="tela ativa"><div class="screen-heading"><p class="eyebrow">Visão geral</p><h2>Olá, organize o seu dia.</h2><p>Escolha uma área para começar.</p></div><div class="atalhos"><button type="button" class="btn-atalho blue" data-target="telaAgenda"><span>📅</span>Agenda diária</button><button type="button" class="btn-atalho orange" data-target="telaNotas"><span>📝</span>Nova anotação</button><button type="button" class="btn-atalho green" data-target="telaContatos"><span>👥</span>Contatos</button></div><div class="groups-panel"><h3>Grupos</h3><div class="grupos" aria-label="Grupos"></div></div></section>
-      <section id="telaContatos" class="tela"><div class="screen-heading with-action"><div><p class="eyebrow">Pessoas</p><h2>Contatos</h2><p>Cadastre e organize as pessoas importantes para você.</p></div><button type="button" class="primary-button" id="novoContato">+ Novo contato</button></div><div id="listaContatos" class="content-list"></div></section>
-      <section id="telaNotas" class="tela"><div class="screen-heading with-action"><div><p class="eyebrow">Registros</p><h2>Bloco de Anotações</h2></div><button type="button" class="primary-button" id="novaNota">+ Nova nota</button></div><div id="listaNotas" class="content-list"></div></section>
-      <section id="telaAgenda" class="tela"><div class="screen-heading with-action"><div><p class="eyebrow">Planejamento</p><h2>Agenda diária</h2></div><button type="button" class="primary-button" id="novoCompromisso">+ Novo compromisso</button></div><div id="listaCompromissos" class="content-list"></div></section>
-      <section id="telaCalendario" class="tela"><div class="screen-heading"><p class="eyebrow">Planejamento</p><h2>Calendário mensal</h2></div><div id="calendarioMensal" class="content-list"></div></section>
-      <section id="telaConfig" class="tela"></section>
-    </main><footer class="app-footer">Conecta News · Trabalho, casa e pessoas conectados</footer>
+      <section id="telaInicio" class="tela ativa">
+        <div class="screen-heading">
+          <p class="eyebrow">Visão geral</p>
+          <h2>Olá, organize o seu dia.</h2>
+        </div>
+        <div class="atalhos">
+          <button type="button" class="btn-atalho blue" data-target="telaAgenda"><span>📅</span>Agenda diária</button>
+          <button type="button" class="btn-atalho orange" data-target="telaNotas"><span>📝</span>Anotações</button>
+          <button type="button" class="btn-atalho green" data-target="telaContatos"><span>👥</span>Contatos</button>
+          <button type="button" class="btn-atalho purple" data-target="telaCalendario"><span>🗓</span>Calendário</button>
+          <button type="button" class="btn-atalho teal" data-target="telaConfig"><span>⚙</span>Configurações</button>
+          <button type="button" class="btn-atalho gray" id="btnToggleTemaInicio"><span>🎨</span>Tema claro/escuro</button>
+        </div>
+      </section>
+
+      <section id="telaContatos" class="tela">
+        <button type="button" class="btn-voltar-inicio" data-target="telaInicio">← Início</button>
+        <div class="screen-heading with-action">
+          <div><p class="eyebrow">Pessoas</p><h2>Contatos</h2>
+          <p>Cadastre e organize as pessoas importantes para você. Toque no nome para ver os detalhes.</p></div>
+          <button type="button" class="primary-button" id="novoContato">+ Novo contato</button>
+        </div>
+        <div id="listaContatos" class="content-list"></div>
+      </section>
+
+      <section id="telaNotas" class="tela">
+        <button type="button" class="btn-voltar-inicio" data-target="telaInicio">← Início</button>
+        <div class="screen-heading with-action">
+          <div><p class="eyebrow">Registros</p><h2>Bloco de Anotações</h2>
+          <p>Toque em Abrir para ver a anotação.</p></div>
+          <button type="button" class="primary-button" id="novaNota">+ Nova nota</button>
+        </div>
+        <div id="listaNotas" class="content-list"></div>
+      </section>
+
+      <section id="telaAgenda" class="tela">
+        <button type="button" class="btn-voltar-inicio" data-target="telaInicio">← Início</button>
+        <div class="screen-heading with-action">
+          <div><p class="eyebrow">Planejamento</p><h2>Agenda diária</h2>
+          <p>Toque no compromisso para ver os detalhes.</p></div>
+          <button type="button" class="primary-button" id="novoCompromisso">+ Novo compromisso</button>
+        </div>
+        <div id="listaCompromissos" class="content-list"></div>
+      </section>
+
+      <section id="telaCalendario" class="tela">
+        <button type="button" class="btn-voltar-inicio" data-target="telaInicio">← Início</button>
+        <div class="screen-heading"><p class="eyebrow">Planejamento</p><h2>Calendário mensal</h2></div>
+        <div id="calendarioMensal" class="content-list"></div>
+      </section>
+
+      <section id="telaConfig" class="tela">
+        <button type="button" class="btn-voltar-inicio" data-target="telaInicio">← Início</button>
+      </section>
+    </main>
+    <footer class="app-footer">Conecta News · Trabalho, casa e pessoas conectados</footer>
   </div>
-  <dialog id="dialogContato" class="contact-dialog"><form method="dialog" id="formContato"><div class="dialog-heading"><h2 id="dialogContatoTitulo">Novo contato</h2><button value="cancel" aria-label="Fechar">×</button></div><input type="hidden" id="contatoIndex"><label>Nome completo<input id="contatoNome" required autocomplete="name"></label><label>Telefone<input id="contatoTelefone" required inputmode="tel" autocomplete="tel"></label><label>E-mail <span>(opcional)</span><input id="contatoEmail" type="email" autocomplete="email"></label><label>Site <span>(opcional)</span><input id="contatoSite" type="url" placeholder="https://"></label><label>Endereço <span>(opcional)</span><textarea id="contatoEndereco" rows="2"></textarea></label><label>Grupo<select id="contatoGrupo"><option>Profissional</option><option>Familiar</option><option>Estudo</option><option>Esporte</option><option>Religioso</option><option>Lazer</option><option>Outro</option></select></label><div class="dialog-actions"><button value="cancel" class="secondary-button">Cancelar</button><button value="default" class="primary-button">Salvar contato</button></div></form></dialog>
-  <dialog id="dialogNota" class="contact-dialog"><form method="dialog" id="formNota"><div class="dialog-heading"><h2 id="dialogNotaTitulo">Nova anotação</h2><button value="cancel" aria-label="Fechar">×</button></div><input type="hidden" id="notaId"><label>Título<input id="notaTitulo" required></label><label>Anotação<textarea id="notaConteudo" rows="3" required placeholder="Escreva aqui... o campo se expande conforme você escreve"></textarea></label><label>Grupo<select id="notaGrupo"><option>Profissional</option><option>Familiar</option><option>Estudo</option><option>Esporte</option><option>Religioso</option><option>Lazer</option><option selected>Outro</option></select></label><div class="dialog-actions"><button value="cancel" class="secondary-button">Cancelar</button><button value="default" class="primary-button">Salvar anotação</button></div></form></dialog>
-  <dialog id="dialogCompromisso" class="contact-dialog"><form method="dialog" id="formCompromisso"><div class="dialog-heading"><h2 id="dialogCompromissoTitulo">Novo compromisso</h2><button value="cancel" aria-label="Fechar">×</button></div><input type="hidden" id="compromissoId"><label>Título<input id="compromissoTitulo" required></label><label>Data<input id="compromissoData" type="date" required></label><label>Horário<input id="compromissoHorario" type="time" required></label><label>Descrição <span>(opcional)</span><textarea id="compromissoDescricao" rows="2" placeholder="Detalhes do compromisso... o campo se expande conforme você escreve"></textarea></label><label>Grupo<select id="compromissoGrupo"><option>Profissional</option><option>Familiar</option><option>Estudo</option><option>Esporte</option><option>Religioso</option><option>Lazer</option><option>Outro</option></select></label><div class="dialog-actions"><button value="cancel" class="secondary-button">Cancelar</button><button value="default" class="primary-button">Salvar compromisso</button></div></form></dialog>
-  <script src="js/script/autogrow.js" defer></script><script src="js/script/script.js" defer></script><script src="js/script/config.js" defer></script><script src="js/script/contacts.js" defer></script><script src="js/script/notes.js" defer></script><script src="js/script/agenda.js" defer></script><script src="js/script/calendar.js" defer></script>
-</body></html>
+
+  <dialog id="dialogContato" class="contact-dialog">
+    <form method="dialog" id="formContato">
+      <div class="dialog-heading"><h2 id="dialogContatoTitulo">Novo contato</h2><button type="button" class="dialog-fechar" data-cancelar-dialog aria-label="Fechar sem salvar">×</button></div>
+      <input type="hidden" id="contatoIndex">
+      <label>Nome completo<input id="contatoNome" required autocomplete="name"></label>
+      <label>Telefone<input id="contatoTelefone" required inputmode="tel" autocomplete="tel"></label>
+      <label>E-mail <span>(opcional)</span><input id="contatoEmail" type="email" autocomplete="email"></label>
+      <label>Site <span>(opcional)</span><input id="contatoSite" type="url" placeholder="https://"></label>
+      <label>Endereço <span>(opcional)</span><textarea id="contatoEndereco" rows="2"></textarea></label>
+      <label>Grupo<select id="contatoGrupo"></select></label>
+      <label id="campoGrupoPersonalizado" hidden>Nome do seu grupo
+        <input id="contatoGrupoPersonalizado" placeholder="Ex.: Ministério de Louvor">
+        <span class="field-hint">Ao salvar, este grupo fica guardado e passa a aparecer nas opções.</span>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-button" data-cancelar-dialog data-cancelar-rascunho="contato">Cancelar</button>
+        <button type="submit" class="primary-button">Salvar contato</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogNota" class="contact-dialog">
+    <form method="dialog" id="formNota">
+      <div class="dialog-heading"><h2 id="dialogNotaTitulo">Nova anotação</h2><button type="button" class="dialog-fechar" data-cancelar-dialog aria-label="Fechar sem salvar">×</button></div>
+      <input type="hidden" id="notaId">
+      <label>Título<input id="notaTitulo" required></label>
+      <label>Anotação<textarea id="notaConteudo" rows="3" required placeholder="Escreva aqui... o campo se expande conforme você escreve"></textarea></label>
+      <label>Grupo<select id="notaGrupo"></select></label>
+      <label id="campoGrupoPersonalizadoNota" hidden>Nome do seu grupo
+        <input id="notaGrupoPersonalizado" placeholder="Ex.: Ministério de Louvor">
+        <span class="field-hint">Ao salvar, este grupo fica guardado e passa a aparecer nas opções.</span>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-button" data-cancelar-dialog data-cancelar-rascunho="nota">Cancelar</button>
+        <button type="submit" class="primary-button">Salvar anotação</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialogCompromisso" class="contact-dialog">
+    <form method="dialog" id="formCompromisso">
+      <div class="dialog-heading"><h2 id="dialogCompromissoTitulo">Novo compromisso</h2><button type="button" class="dialog-fechar" data-cancelar-dialog aria-label="Fechar sem salvar">×</button></div>
+      <input type="hidden" id="compromissoId">
+      <label>Título<input id="compromissoTitulo" required></label>
+      <label>Data<input id="compromissoData" type="date" required></label>
+      <label>Horário<input id="compromissoHorario" type="time" required></label>
+      <label>Descrição <span>(opcional)</span><textarea id="compromissoDescricao" rows="2" placeholder="Detalhes do compromisso... o campo se expande conforme você escreve"></textarea></label>
+      <label>Grupo<select id="compromissoGrupo"></select></label>
+      <label id="campoGrupoPersonalizadoCompromisso" hidden>Nome do seu grupo
+        <input id="compromissoGrupoPersonalizado" placeholder="Ex.: Ministério de Louvor">
+        <span class="field-hint">Ao salvar, este grupo fica guardado e passa a aparecer nas opções.</span>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="secondary-button" data-cancelar-dialog data-cancelar-rascunho="compromisso">Cancelar</button>
+        <button type="submit" class="primary-button">Salvar compromisso</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/script/autogrow.js" defer></script>
+  <script src="js/script/script.js" defer></script>
+  <script src="js/script/config.js" defer></script>
+  <script src="js/script/contacts.js" defer></script>
+  <script src="js/script/notes.js" defer></script>
+  <script src="js/script/agenda.js" defer></script>
+  <script src="js/script/calendar.js" defer></script>
+</body>
+</html>

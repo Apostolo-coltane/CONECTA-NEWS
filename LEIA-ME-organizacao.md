@@ -22,3 +22,14 @@ expansão 60px -> 180px -> teto 320px com rolagem. Todos os arquivos HTTP 200.
 Calendário alinhado/navegação, alarme na agenda, grupos personalizados/filtro,
 backup exportar/importar, tema Espiritual, painel Notícias do Dia.
 Nada publicado no GitHub ainda.
+
+## Ocorrências 27/12/2026 (noite) — aplicadas
+- Cancelar de verdade: X e botão Cancelar viraram type=button (antes
+  submetiam o formulário method=dialog e o salvamento rodava); fecham
+  sem salvar, sem exigir preenchimento e apagando o rascunho. Esc idem.
+- Anotações salvam minimizadas (título + data, botão Abrir).
+- Grupo "Outro" com nome próprio em Contatos, Anotações e Agenda.
+- Compromisso/anotação guardados pela data, data visível junto ao título.
+- Calendário: compromisso recolhido só com botão Abrir; Editar/Excluir
+  dentro do detalhe aberto (vale também Agenda/Anotações/Contatos).
+- Cache do service worker v10. Teste jsdom: 38 verificações, todas ok.

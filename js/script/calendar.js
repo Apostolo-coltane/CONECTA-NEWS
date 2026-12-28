@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    Conecta News 1.0 - calendar.js
    Calendário mensal conectado à agenda
    ========================================== */
@@ -41,15 +41,31 @@ function renderizarCalendarioMensal(ano = new Date().getFullYear(), mes = new Da
   const grid = document.createElement("div");
   grid.classList.add("grid-calendario");
 
+  // Cabeçalho dos dias da semana e espaços até o dia 1 cair no dia certo.
+  ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach(nome => {
+    const cab = document.createElement("div");
+    cab.classList.add("dia-semana-calendario");
+    cab.textContent = nome;
+    grid.appendChild(cab);
+  });
+  const primeiroDiaSemana = new Date(ano, mes, 1).getDay();
+  for (let i = 0; i < primeiroDiaSemana; i++) {
+    const vazio = document.createElement("div");
+    vazio.classList.add("dia-calendario-vazio");
+    grid.appendChild(vazio);
+  }
+  const hoje = new Date();
   const diasNoMes = new Date(ano, mes + 1, 0).getDate();
   for (let dia = 1; dia <= diasNoMes; dia++) {
     const diaDiv = document.createElement("button");
     diaDiv.type = "button";
     diaDiv.classList.add("dia-calendario");
     diaDiv.textContent = dia;
+    if (dia === hoje.getDate() && mes === hoje.getMonth() && ano === hoje.getFullYear())
+      diaDiv.classList.add("dia-hoje");
 
     const compromissosDia = compromissos
-      .map((compromisso, indexOriginal) => ({ ...compromisso, indexOriginal }))
+      .map(compromisso => ({ ...compromisso }))
       .filter(comp => {
         const dataComp = criarDataLocal(comp.data);
         return dataComp && dataComp.getDate() === dia && dataComp.getMonth() === mes && dataComp.getFullYear() === ano;
@@ -75,22 +91,44 @@ function mostrarDetalhesDia(dia, mes, ano, compromissosDia) {
 
   const detalhesDiv = document.createElement("div");
   detalhesDiv.classList.add("detalhes-dia");
-  detalhesDiv.innerHTML = `<h4>Compromissos em ${dia}/${mes + 1}/${ano}</h4>`;
+  const dataBR = `${String(dia).padStart(2, "0")}/${String(mes + 1).padStart(2, "0")}/${ano}`;
+  detalhesDiv.innerHTML = `<h4>Compromissos em ${dataBR}</h4>`;
 
+  // Recolhido: título + data e apenas o botão Abrir (ocorrência 27/12/2026).
+  // Editar/Excluir ficam dentro do detalhe aberto.
   compromissosDia
     .sort((a, b) => (a.horario || "").localeCompare(b.horario || ""))
     .forEach(comp => {
-      const compDiv = document.createElement("div");
-      compDiv.classList.add("compromisso-card");
+      const compDiv = document.createElement("article");
+      compDiv.classList.add("compromisso-card", "recolhivel");
       compDiv.innerHTML = `
-        <h3>${textoSeguro(comp.titulo)}</h3>
-        <p><strong>Horário:</strong> ${textoSeguro(comp.horario)}</p>
-        <span class="categoria ${textoSeguro(comp.categoria).toLowerCase()}">${textoSeguro(comp.categoria)}</span>
-        <div class="compromisso-acoes">
-          <button type="button" onclick="editarCompromissoCalendario(${comp.indexOriginal})">Editar</button>
-          <button type="button" onclick="excluirCompromissoCalendario(${comp.indexOriginal})">Excluir</button>
+        <div class="card-resumo-linha">
+          <button type="button" class="card-resumo" data-abrir-cal aria-expanded="false">
+            <span class="card-nome">${textoSeguro(comp.titulo)}</span>
+            <span class="card-data">${dataBR}${comp.horario ? " · " + textoSeguro(comp.horario) : ""}</span>
+            <span class="card-seta" aria-hidden="true">▾</span>
+          </button>
+          <button type="button" class="btn-abrir" data-abrir-cal aria-expanded="false">Abrir</button>
         </div>
-      `;
+        <div class="card-detalhes" hidden>
+          <p><strong>Data:</strong> ${dataBR} · <strong>Horário:</strong> ${textoSeguro(comp.horario)}</p>
+          ${comp.descricao ? `<p>${textoSeguro(comp.descricao)}</p>` : ""}
+          <span class="categoria">${textoSeguro(comp.categoria)}</span>
+          <div class="compromisso-acoes">
+            <button type="button" data-editar-cal="${textoSeguro(comp.id || "")}">Editar</button>
+            <button type="button" data-excluir-cal="${textoSeguro(comp.id || "")}">Excluir</button>
+          </div>
+        </div>`;
+      compDiv.querySelectorAll("[data-abrir-cal]").forEach(b =>
+        b.addEventListener("click", () => {
+          if (typeof alternarAbrir === "function") alternarAbrir(b);
+        }));
+      compDiv.querySelector("[data-editar-cal]")?.addEventListener("click", e =>
+        editarCompromissoCalendario(e.currentTarget.dataset.editarCal));
+      compDiv.querySelector("[data-excluir-cal]")?.addEventListener("click", e => {
+        excluirCompromissoCalendario(e.currentTarget.dataset.excluirCal);
+        renderizarCalendarioMensal(ano, mes);
+      });
       detalhesDiv.appendChild(compDiv);
     });
 
@@ -98,21 +136,18 @@ function mostrarDetalhesDia(dia, mes, ano, compromissosDia) {
 
   const btnVoltar = document.createElement("button");
   btnVoltar.type = "button";
+  btnVoltar.classList.add("btn-voltar-inicio");
   btnVoltar.textContent = "Voltar ao calendário";
   btnVoltar.addEventListener("click", () => renderizarCalendarioMensal(ano, mes));
   calendarioMensal.appendChild(btnVoltar);
 }
 
-function editarCompromissoCalendario(index) {
-  if (typeof editarCompromisso === "function") {
-    editarCompromisso(index);
-  }
+function editarCompromissoCalendario(id) {
+  if (id && typeof abrirCompromisso === "function") abrirCompromisso(id);
 }
 
-function excluirCompromissoCalendario(index) {
-  if (typeof excluirCompromisso === "function") {
-    excluirCompromisso(index);
-  }
+function excluirCompromissoCalendario(id) {
+  if (id && typeof excluirCompromisso === "function") excluirCompromisso(id);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

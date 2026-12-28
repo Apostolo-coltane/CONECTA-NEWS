@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    Conecta News 1.0 - config.js
    Módulo de configurações
    ========================================== */
@@ -24,6 +24,7 @@ function renderizarConfig() {
     : carregarConfigLocal();
 
   telaConfig.innerHTML = `
+    <button type="button" class="btn-voltar-inicio" data-target="telaInicio">← Início</button>
     <h2>Configurações</h2>
     <div class="config-opcao">
       <label for="temaSelect">Tema:</label>
