@@ -9,20 +9,32 @@
   },
   "grupos": [
     {
-      "nome": "Família",
-      "cor": "#4CAF50"
+      "nome": "Profissional",
+      "cor": "#1976d2"
     },
     {
-      "nome": "Trabalho",
-      "cor": "#2196F3"
+      "nome": "Familiar",
+      "cor": "#2e7d32"
+    },
+    {
+      "nome": "Estudo",
+      "cor": "#7b1fa2"
+    },
+    {
+      "nome": "Esporte",
+      "cor": "#ef6c00"
+    },
+    {
+      "nome": "Religioso",
+      "cor": "#0f766e"
     },
     {
       "nome": "Lazer",
-      "cor": "#9C27B0"
+      "cor": "#d97706"
     },
     {
-      "nome": "Outros",
-      "cor": "#FFC107"
+      "nome": "Outro",
+      "cor": "#64748b"
     }
   ]
 }

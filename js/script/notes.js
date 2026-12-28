@@ -1,113 +1,35 @@
-﻿/* ==========================================
-   Conecta News 1.0 - notes.js
-   Bloco de anotações
-   ========================================== */
-
-const notasKey = "conectaNewsNotas";
-
-function carregarNotas() {
-  try {
-    const notasSalvas = localStorage.getItem(notasKey);
-    return notasSalvas ? JSON.parse(notasSalvas) : [];
-  } catch (error) {
-    console.warn("Notas inválidas no localStorage. Limpando lista.", error);
-    localStorage.removeItem(notasKey);
-    return [];
-  }
-}
-
-function salvarNotas(notas) {
-  localStorage.setItem(notasKey, JSON.stringify(notas));
-}
-
-function escaparNotaHTML(valor) {
-  if (typeof escaparHTML === "function") {
-    return escaparHTML(valor);
-  }
-
-  return String(valor || "").replace(/[&<>'"]/g, caractere => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    "'": "&#39;",
-    '"': "&quot;"
-  }[caractere]));
-}
-
-function renderizarNotas() {
-  const listaNotas = document.getElementById("listaNotas");
-  if (!listaNotas) return;
-
-  listaNotas.innerHTML = "";
-  const notas = carregarNotas();
-
-  if (notas.length === 0) {
-    listaNotas.innerHTML = "<p>Nenhuma nota criada ainda.</p>";
-    return;
-  }
-
-  notas.forEach((nota, index) => {
-    const notaDiv = document.createElement("div");
-    notaDiv.classList.add("nota-card");
-    notaDiv.innerHTML = `
-      <h3>${escaparNotaHTML(nota.titulo)}</h3>
-      <p>${escaparNotaHTML(nota.conteudo)}</p>
-      <span class="categoria ${escaparNotaHTML(nota.categoria).toLowerCase()}">${escaparNotaHTML(nota.categoria)}</span>
-      <div class="nota-acoes">
-        <button type="button" onclick="editarNota(${index})">Editar</button>
-        <button type="button" onclick="excluirNota(${index})">Excluir</button>
-      </div>
-    `;
-    listaNotas.appendChild(notaDiv);
-  });
-}
-
-function novaNota() {
-  const titulo = prompt("Digite o título da nota:");
-  if (!titulo) return;
-
-  const conteudo = prompt("Digite o conteúdo da nota:");
-  if (!conteudo) return;
-
-  const categoria = prompt("Escolha a categoria (Família, Trabalho, Lazer, Outros):", "Outros");
-  if (!categoria) return;
-
-  const notas = carregarNotas();
-  notas.push({ titulo, conteudo, categoria });
-  salvarNotas(notas);
-  renderizarNotas();
-}
-
-function editarNota(index) {
-  const notas = carregarNotas();
-  const nota = notas[index];
-  if (!nota) return;
-
-  const novoTitulo = prompt("Editar título:", nota.titulo);
-  const novoConteudo = prompt("Editar conteúdo:", nota.conteudo);
-  const novaCategoria = prompt("Editar categoria:", nota.categoria);
-
-  notas[index] = {
-    titulo: novoTitulo || nota.titulo,
-    conteudo: novoConteudo || nota.conteudo,
-    categoria: novaCategoria || nota.categoria
-  };
-
-  salvarNotas(notas);
-  renderizarNotas();
-}
-
-function excluirNota(index) {
-  const notas = carregarNotas();
-  notas.splice(index, 1);
-  salvarNotas(notas);
-  renderizarNotas();
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  const btnNovaNota = document.getElementById("novaNota");
-  if (btnNovaNota) {
-    btnNovaNota.addEventListener("click", novaNota);
-  }
-  renderizarNotas();
-});
+/* Conecta News 1.1 - Anotações com formulário próprio e campo expansível
+   (antes: caixinhas prompt). Mesma chave de dados: conectaNewsNotas. */
+const notasKey="conectaNewsNotas";
+function carregarNotas(){let lista;try{lista=JSON.parse(localStorage.getItem(notasKey))||[]}catch{localStorage.removeItem(notasKey);return[]}
+  let mudou=false;lista.forEach(n=>{if(!n.id){n.id="n"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);mudou=true}});
+  if(mudou)salvarNotas(lista);return lista}
+function salvarNotas(n){localStorage.setItem(notasKey,JSON.stringify(n))}
+function escaparNotaHTML(v){return String(v||"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]))}
+function renderizarNotas(){const lista=document.getElementById("listaNotas");if(!lista)return;
+  const notas=carregarNotas();
+  lista.innerHTML=notas.length?notas.map(n=>`<article class="nota-card"><h3>${escaparNotaHTML(n.titulo)}</h3><p>${escaparNotaHTML(n.conteudo)}</p><span class="categoria">${escaparNotaHTML(n.categoria)}</span><div class="nota-acoes"><button type="button" data-edit-nota="${n.id}">Editar</button><button type="button" data-delete-nota="${n.id}">Excluir</button></div></article>`).join(""):"<p class='empty-state'>Nenhuma nota criada ainda.</p>";
+  lista.querySelectorAll("[data-edit-nota]").forEach(b=>b.addEventListener("click",()=>abrirNota(b.dataset.editNota)));
+  lista.querySelectorAll("[data-delete-nota]").forEach(b=>b.addEventListener("click",()=>excluirNota(b.dataset.deleteNota)))}
+function abrirNota(id){const dialog=document.getElementById("dialogNota"),form=document.getElementById("formNota");
+  form.reset();document.getElementById("notaId").value=id||"";
+  document.getElementById("dialogNotaTitulo").textContent=id?"Editar anotação":"Nova anotação";
+  if(id){const n=carregarNotas().find(x=>x.id===id);if(n){
+    document.getElementById("notaTitulo").value=n.titulo;
+    document.getElementById("notaConteudo").value=n.conteudo;
+    document.getElementById("notaGrupo").value=n.categoria||"Outro"}}
+  dialog.showModal();
+  if(window.expandirCampo)expandirCampo(document.getElementById("notaConteudo"))}
+function excluirNota(id){if(!confirm("Deseja excluir esta anotação?"))return;
+  salvarNotas(carregarNotas().filter(n=>n.id!==id));renderizarNotas()}
+document.addEventListener("DOMContentLoaded",()=>{
+  document.getElementById("novaNota")?.addEventListener("click",()=>abrirNota());
+  document.getElementById("formNota")?.addEventListener("submit",e=>{e.preventDefault();
+    const notas=carregarNotas(),id=document.getElementById("notaId").value;
+    const dados={titulo:document.getElementById("notaTitulo").value.trim(),
+      conteudo:document.getElementById("notaConteudo").value.trim(),
+      categoria:document.getElementById("notaGrupo").value};
+    if(!id)notas.push({id:"n"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),...dados});
+    else{const i=notas.findIndex(n=>n.id===id);if(i>=0)notas[i]={...notas[i],...dados}}
+    salvarNotas(notas);document.getElementById("dialogNota").close();renderizarNotas()});
+  renderizarNotas()});

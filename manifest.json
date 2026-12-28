@@ -1,15 +1,19 @@
 {
   "id": "./",
-  "name": "Conecta News",
+  "name": "Conecta News — Agenda Virtual Inteligente",
   "short_name": "ConectaNews",
-  "description": "Aplicativo de produtividade que conecta trabalho, casa e pessoas de forma equilibrada.",
+  "description": "Agenda Virtual Inteligente do Ecossistema Cristo Reina MOMSOE: contatos, compromissos e anotações.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "portrait",
-  "background_color": "#E8F0FE",
-  "theme_color": "#0078D7",
+  "background_color": "#ffffff",
+  "theme_color": "#0a5d9b",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",
@@ -39,7 +43,10 @@
       "label": "Tela inicial do Conecta News"
     }
   ],
-  "categories": ["productivity", "utilities"],
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "prefer_related_applications": false,
   "lang": "pt-BR",
   "dir": "ltr"

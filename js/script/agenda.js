@@ -1,134 +1,45 @@
-﻿/* ==========================================
-   Conecta News 1.0 - agenda.js
-   Agenda diária com compromissos por data e horário
-   ========================================== */
-
-const compromissosKey = "conectaNewsCompromissos";
-
-function carregarCompromissos() {
-  try {
-    const compromissosSalvos = localStorage.getItem(compromissosKey);
-    return compromissosSalvos ? JSON.parse(compromissosSalvos) : [];
-  } catch (error) {
-    console.warn("Compromissos inválidos no localStorage. Limpando lista.", error);
-    localStorage.removeItem(compromissosKey);
-    return [];
-  }
-}
-
-function salvarCompromissos(compromissos) {
-  localStorage.setItem(compromissosKey, JSON.stringify(compromissos));
-}
-
-function dataHojeISO() {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function escaparHTML(valor) {
-  return String(valor || "").replace(/[&<>'"]/g, caractere => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    "'": "&#39;",
-    '"': "&quot;"
-  }[caractere]));
-}
-
-function renderizarCompromissos() {
-  const listaCompromissos = document.getElementById("listaCompromissos");
-  if (!listaCompromissos) return;
-
-  listaCompromissos.innerHTML = "";
-  const compromissos = carregarCompromissos();
-
-  if (compromissos.length === 0) {
-    listaCompromissos.innerHTML = "<p>Nenhum compromisso criado ainda.</p>";
-    return;
-  }
-
-  compromissos
-    .map((compromisso, indexOriginal) => ({ ...compromisso, indexOriginal }))
-    .sort((a, b) => `${a.data || "9999-99-99"} ${a.horario || ""}`.localeCompare(`${b.data || "9999-99-99"} ${b.horario || ""}`))
-    .forEach(comp => {
-      const compDiv = document.createElement("div");
-      compDiv.classList.add("compromisso-card");
-      compDiv.innerHTML = `
-        <h3>${escaparHTML(comp.titulo)}</h3>
-        <p><strong>Data:</strong> ${escaparHTML(comp.data || dataHojeISO())}</p>
-        <p><strong>Horário:</strong> ${escaparHTML(comp.horario)}</p>
-        <span class="categoria ${escaparHTML(comp.categoria).toLowerCase()}">${escaparHTML(comp.categoria)}</span>
-        <div class="compromisso-acoes">
-          <button type="button" onclick="editarCompromisso(${comp.indexOriginal})">Editar</button>
-          <button type="button" onclick="excluirCompromisso(${comp.indexOriginal})">Excluir</button>
-        </div>
-      `;
-      listaCompromissos.appendChild(compDiv);
-    });
-}
-
-function novoCompromisso() {
-  const titulo = prompt("Digite o título do compromisso:");
-  if (!titulo) return;
-
-  const data = prompt("Digite a data (AAAA-MM-DD):", dataHojeISO());
-  if (!data) return;
-
-  const horario = prompt("Digite o horário (HH:MM):", "09:00");
-  if (!horario) return;
-
-  const categoria = prompt("Escolha a categoria (Família, Trabalho, Lazer, Outros):", "Trabalho");
-  if (!categoria) return;
-
-  const compromissos = carregarCompromissos();
-  compromissos.push({ titulo, data, horario, categoria });
-  salvarCompromissos(compromissos);
-  renderizarCompromissos();
-
-  if (typeof renderizarCalendarioMensal === "function") {
-    renderizarCalendarioMensal();
-  }
-}
-
-function editarCompromisso(index) {
-  const compromissos = carregarCompromissos();
-  const comp = compromissos[index];
-  if (!comp) return;
-
-  const novoTitulo = prompt("Editar título:", comp.titulo);
-  const novaData = prompt("Editar data (AAAA-MM-DD):", comp.data || dataHojeISO());
-  const novoHorario = prompt("Editar horário (HH:MM):", comp.horario);
-  const novaCategoria = prompt("Editar categoria:", comp.categoria);
-
-  compromissos[index] = {
-    titulo: novoTitulo || comp.titulo,
-    data: novaData || comp.data || dataHojeISO(),
-    horario: novoHorario || comp.horario,
-    categoria: novaCategoria || comp.categoria
-  };
-
-  salvarCompromissos(compromissos);
-  renderizarCompromissos();
-
-  if (typeof renderizarCalendarioMensal === "function") {
-    renderizarCalendarioMensal();
-  }
-}
-
-function excluirCompromisso(index) {
-  const compromissos = carregarCompromissos();
-  compromissos.splice(index, 1);
-  salvarCompromissos(compromissos);
-  renderizarCompromissos();
-
-  if (typeof renderizarCalendarioMensal === "function") {
-    renderizarCalendarioMensal();
-  }
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  const btnNovoCompromisso = document.getElementById("novoCompromisso");
-  if (btnNovoCompromisso) {
-    btnNovoCompromisso.addEventListener("click", novoCompromisso);
-  }
-  renderizarCompromissos();
-});
+/* Conecta News 1.1 - Agenda com formulário próprio e campo de descrição
+   expansível (antes: caixinhas prompt). Mesma chave: conectaNewsCompromissos. */
+const compromissosKey="conectaNewsCompromissos";
+function carregarCompromissos(){let lista;try{lista=JSON.parse(localStorage.getItem(compromissosKey))||[]}catch{localStorage.removeItem(compromissosKey);return[]}
+  let mudou=false;lista.forEach(c=>{if(!c.id){c.id="a"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);mudou=true}});
+  if(mudou)salvarCompromissos(lista);return lista}
+function salvarCompromissos(c){localStorage.setItem(compromissosKey,JSON.stringify(c))}
+function dataHojeISO(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function escaparHTML(v){return String(v||"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]))}
+function renderizarCompromissos(){const lista=document.getElementById("listaCompromissos");if(!lista)return;
+  const compromissos=carregarCompromissos().sort((a,b)=>`${a.data||"9999-99-99"} ${a.horario||""}`.localeCompare(`${b.data||"9999-99-99"} ${b.horario||""}`));
+  lista.innerHTML=compromissos.length?compromissos.map(c=>`<article class="compromisso-card"><h3>${escaparHTML(c.titulo)}</h3><p><strong>Data:</strong> ${escaparHTML(c.data||dataHojeISO())} · <strong>Horário:</strong> ${escaparHTML(c.horario)}</p>${c.descricao?`<p>${escaparHTML(c.descricao)}</p>`:""}<span class="categoria">${escaparHTML(c.categoria)}</span><div class="compromisso-acoes"><button type="button" data-edit-comp="${c.id}">Editar</button><button type="button" data-delete-comp="${c.id}">Excluir</button></div></article>`).join(""):"<p class='empty-state'>Nenhum compromisso criado ainda.</p>";
+  lista.querySelectorAll("[data-edit-comp]").forEach(b=>b.addEventListener("click",()=>abrirCompromisso(b.dataset.editComp)));
+  lista.querySelectorAll("[data-delete-comp]").forEach(b=>b.addEventListener("click",()=>excluirCompromisso(b.dataset.deleteComp)))}
+function abrirCompromisso(id){const dialog=document.getElementById("dialogCompromisso"),form=document.getElementById("formCompromisso");
+  form.reset();document.getElementById("compromissoId").value=id||"";
+  document.getElementById("dialogCompromissoTitulo").textContent=id?"Editar compromisso":"Novo compromisso";
+  document.getElementById("compromissoData").value=dataHojeISO();
+  document.getElementById("compromissoHorario").value="09:00";
+  if(id){const c=carregarCompromissos().find(x=>x.id===id);if(c){
+    document.getElementById("compromissoTitulo").value=c.titulo;
+    document.getElementById("compromissoData").value=c.data||dataHojeISO();
+    document.getElementById("compromissoHorario").value=c.horario||"09:00";
+    document.getElementById("compromissoDescricao").value=c.descricao||"";
+    document.getElementById("compromissoGrupo").value=c.categoria||"Outro"}}
+  dialog.showModal();
+  if(window.expandirCampo)expandirCampo(document.getElementById("compromissoDescricao"))}
+function excluirCompromisso(id){if(!confirm("Deseja excluir este compromisso?"))return;
+  salvarCompromissos(carregarCompromissos().filter(c=>c.id!==id));renderizarCompromissos();
+  if(typeof renderizarCalendarioMensal==="function")renderizarCalendarioMensal()}
+document.addEventListener("DOMContentLoaded",()=>{
+  document.getElementById("novoCompromisso")?.addEventListener("click",()=>abrirCompromisso());
+  document.getElementById("formCompromisso")?.addEventListener("submit",e=>{e.preventDefault();
+    const compromissos=carregarCompromissos(),id=document.getElementById("compromissoId").value;
+    const dados={titulo:document.getElementById("compromissoTitulo").value.trim(),
+      data:document.getElementById("compromissoData").value,
+      horario:document.getElementById("compromissoHorario").value,
+      descricao:document.getElementById("compromissoDescricao").value.trim(),
+      categoria:document.getElementById("compromissoGrupo").value};
+    if(!id)compromissos.push({id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),...dados});
+    else{const i=compromissos.findIndex(c=>c.id===id);if(i>=0)compromissos[i]={...compromissos[i],...dados}}
+    salvarCompromissos(compromissos);document.getElementById("dialogCompromisso").close();
+    renderizarCompromissos();
+    if(typeof renderizarCalendarioMensal==="function")renderizarCalendarioMensal()});
+  renderizarCompromissos()});

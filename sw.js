@@ -3,18 +3,21 @@
    Instalação PWA, cache offline e atualização
    ========================================== */
 
-const CACHE_NAME = "conecta-news-cache-v4";
+const CACHE_NAME = "conecta-news-cache-v6";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
   "./json/data.json",
   "./css/style/style.css",
+  "./js/script/autogrow.js",
   "./js/script/script.js",
   "./js/script/config.js",
+  "./js/script/contacts.js",
   "./js/script/notes.js",
   "./js/script/agenda.js",
   "./js/script/calendar.js",
+  "./assets/icons/icon-512.jpg",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/favicon.png",
