@@ -105,15 +105,16 @@ function mostrarDetalhesDia(dia, mes, ano, compromissosDia) {
         <div class="card-resumo-linha">
           <button type="button" class="card-resumo" data-abrir-cal aria-expanded="false">
             <span class="card-nome">${textoSeguro(comp.titulo)}</span>
+            <span class="categoria card-grupo">${textoSeguro(comp.categoria === "Outros" ? "Outro" : (comp.categoria || "Outro"))}</span>
             <span class="card-data">${dataBR}${comp.horario ? " · " + textoSeguro(comp.horario) : ""}</span>
             <span class="card-seta" aria-hidden="true">▾</span>
           </button>
           <button type="button" class="btn-abrir" data-abrir-cal aria-expanded="false">Abrir</button>
         </div>
         <div class="card-detalhes" hidden>
-          <p><strong>Data:</strong> ${dataBR} · <strong>Horário:</strong> ${textoSeguro(comp.horario)}</p>
-          ${comp.descricao ? `<p>${textoSeguro(comp.descricao)}</p>` : ""}
-          <span class="categoria">${textoSeguro(comp.categoria)}</span>
+          <p><strong>Data:</strong> ${dataBR} · <strong>Horário:</strong> ${textoSeguro(comp.horario)} ·
+             <strong>Grupo:</strong> ${textoSeguro(comp.categoria === "Outros" ? "Outro" : (comp.categoria || "Outro"))}</p>
+          ${comp.descricao ? `<p><strong>Descrição:</strong> ${textoSeguro(comp.descricao)}</p>` : ""}
           <div class="compromisso-acoes">
             <button type="button" data-editar-cal="${textoSeguro(comp.id || "")}">Editar</button>
             <button type="button" data-excluir-cal="${textoSeguro(comp.id || "")}">Excluir</button>

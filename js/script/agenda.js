@@ -9,6 +9,7 @@ function carregarCompromissos() {
   let mudou = false;
   lista.forEach(c => {
     if (!c.id) { c.id = "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); mudou = true; }
+    if (c.categoria === "Outros") { c.categoria = "Outro"; mudou = true; }
   });
   if (mudou) salvarCompromissos(lista);
   return lista;
@@ -40,6 +41,7 @@ function renderizarCompromissos() {
       <div class="card-resumo-linha">
         <button type="button" class="card-resumo" data-expandir-comp="${c.id}" aria-expanded="false">
           <span class="card-nome">${escaparHTML(c.titulo)}</span>
+          <span class="categoria card-grupo">${escaparHTML(c.categoria || "Outro")}</span>
           <span class="card-data">${escaparHTML(formatarDataBR(c.data || dataHojeISO()))}${c.horario ? " · " + escaparHTML(c.horario) : ""}</span>
           <span class="card-seta" aria-hidden="true">▾</span>
         </button>
@@ -47,9 +49,9 @@ function renderizarCompromissos() {
       </div>
       <div class="card-detalhes" hidden>
         <p><strong>Data:</strong> ${escaparHTML(formatarDataBR(c.data || dataHojeISO()))} ·
-           <strong>Horário:</strong> ${escaparHTML(c.horario)}</p>
-        ${c.descricao ? `<p>${escaparHTML(c.descricao)}</p>` : ""}
-        <span class="categoria">${escaparHTML(c.categoria)}</span>
+           <strong>Horário:</strong> ${escaparHTML(c.horario)} ·
+           <strong>Grupo:</strong> ${escaparHTML(c.categoria || "Outro")}</p>
+        ${c.descricao ? `<p><strong>Descrição:</strong> ${escaparHTML(c.descricao)}</p>` : ""}
         <div class="compromisso-acoes">
           <button type="button" data-edit-comp="${c.id}">Editar</button>
           <button type="button" data-delete-comp="${c.id}">Excluir</button>

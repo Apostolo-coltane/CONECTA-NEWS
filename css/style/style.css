@@ -95,3 +95,12 @@ body.tema-escuro .btn-voltar-inicio:hover{background:#1c344a}
 .detalhes-dia h4{margin:.2rem 0}
 body.tema-escuro .btn-abrir.aberto{background:#1c344a;color:#e5eff6}
 @media(max-width:640px){.card-data{font-size:.78rem}}
+
+/* ===== Ocorrências 28/12/2026: grupo visível e gerenciável ===== */
+.card-resumo{flex-wrap:wrap}
+.card-grupo{flex:0 0 auto}
+.gerenciar-grupo{display:grid;gap:.5rem;padding:.75rem;border:1px solid var(--line);
+  border-radius:.6rem;background:var(--bg)}
+.gerenciar-grupo-acoes{display:flex;flex-wrap:wrap;gap:.5rem}
+.gerenciar-grupo-acoes button{flex:1}
+body.tema-escuro .gerenciar-grupo{background:#1c344a}

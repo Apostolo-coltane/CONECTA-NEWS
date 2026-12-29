@@ -12,6 +12,7 @@ function carregarContatos() {
     if (!c.id) { c.id = novoId("c"); mudou = true; }
     if (!c.criadoEm) { c.criadoEm = new Date().toISOString(); mudou = true; }
     if (!c.atualizadoEm) { c.atualizadoEm = c.criadoEm; mudou = true; }
+    if (c.grupo === "Outros") { c.grupo = "Outro"; mudou = true; }
   });
   if (mudou) salvarContatos(lista);
   return lista;
@@ -41,16 +42,17 @@ function renderizarContatos() {
       <div class="card-resumo-linha">
         <button type="button" class="card-resumo" data-expandir="${c.id}" aria-expanded="false">
           <span class="card-nome">${textoContato(c.nome)}</span>
+          <span class="categoria card-grupo">${textoContato(c.grupo || "Outro")}</span>
           <span class="card-seta" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="btn-abrir" data-expandir="${c.id}" aria-expanded="false">Abrir</button>
       </div>
       <div class="card-detalhes" hidden>
-        <span class="categoria">${textoContato(c.grupo)}</span>
-        <p>${textoContato(c.telefone)}</p>
-        ${c.email ? `<p>${textoContato(c.email)}</p>` : ""}
-        ${c.site ? `<p>${textoContato(c.site)}</p>` : ""}
-        ${c.endereco ? `<p>${textoContato(c.endereco)}</p>` : ""}
+        <p><strong>Grupo:</strong> ${textoContato(c.grupo || "Outro")}</p>
+        <p><strong>Telefone:</strong> ${textoContato(c.telefone)}</p>
+        ${c.email ? `<p><strong>E-mail:</strong> ${textoContato(c.email)}</p>` : ""}
+        ${c.site ? `<p><strong>Site:</strong> ${textoContato(c.site)}</p>` : ""}
+        ${c.endereco ? `<p><strong>Endereço:</strong> ${textoContato(c.endereco)}</p>` : ""}
         <div class="card-actions">
           <a href="tel:${encodeURIComponent(c.telefone)}">Ligar</a>
           <button type="button" data-edit="${c.id}">Editar</button>
@@ -70,6 +72,7 @@ function renderizarContatos() {
     b.addEventListener("click", () => excluirContato(b.dataset.delete)));
 }
 function atualizarCampoGrupoPersonalizado() {
+  if (typeof atualizarCampoGrupoOutro === "function") { atualizarCampoGrupoOutro("contatoGrupo"); return; }
   const sel = document.getElementById("contatoGrupo");
   const campo = document.getElementById("campoGrupoPersonalizado");
   if (sel && campo) campo.hidden = sel.value !== "Outro";

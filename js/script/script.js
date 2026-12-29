@@ -51,13 +51,49 @@ function gravarLocal(chave, valor) {
 
 function obterDadosLocais() { return lerLocal(CONECTA_DATA_KEY, null); }
 function salvarDadosLocais(d) { return gravarLocal(CONECTA_DATA_KEY, d); }
+/* Grupos: os padrões escolhidos aparecem SEMPRE, mesmo se os dados
+   guardados forem de uma versão antiga (ocorrências 28/12/2026).
+   O grupo antigo "Outros" (plural) vira "Outro", que é a opção de
+   criar grupo com nome próprio; grupos criados pelo usuário são
+   preservados e "Outro" fica por último. */
+const GRUPOS_PADRAO_NOMES = CONFIG_PADRAO.grupos.map(g => g.nome);
+function normalizarGrupos(gs) {
+  const guardados = Array.isArray(gs) ? gs : [];
+  const porNome = new Map();
+  guardados.forEach(g => {
+    const nome = String(g?.nome || "").trim();
+    if (nome) porNome.set(nome.toLowerCase(), { nome, cor: g.cor });
+  });
+  const padroes = CONFIG_PADRAO.grupos
+    .filter(g => g.nome !== "Outro")
+    .map(g => ({ nome: g.nome, cor: porNome.get(g.nome.toLowerCase())?.cor || g.cor }));
+  const vistos = new Set(GRUPOS_PADRAO_NOMES.map(n => n.toLowerCase()));
+  vistos.add("outros");
+  const personalizados = [];
+  guardados.forEach(g => {
+    const nome = String(g?.nome || "").trim();
+    if (!nome || vistos.has(nome.toLowerCase())) return;
+    vistos.add(nome.toLowerCase());
+    personalizados.push({ nome, cor: g.cor || CORES_GRUPOS_NOVOS[personalizados.length % CORES_GRUPOS_NOVOS.length] });
+  });
+  const outro = { nome: "Outro", cor: porNome.get("outro")?.cor || porNome.get("outros")?.cor || "#64748b" };
+  return [...padroes, ...personalizados, outro];
+}
+function ehGrupoPersonalizado(nome) {
+  return !!nome && !GRUPOS_PADRAO_NOMES.some(n => n.toLowerCase() === String(nome).toLowerCase())
+    && String(nome).toLowerCase() !== "outros";
+}
 function normalizarDados(d) {
+  const grupos = normalizarGrupos(d?.grupos);
+  let selecionado = d?.grupoSelecionado || "";
+  if (selecionado.toLowerCase() === "outros") selecionado = "Outro";
+  if (selecionado && !grupos.some(g => g.nome === selecionado)) selecionado = "";
   return {
     ...CONFIG_PADRAO, ...(d || {}),
     usuario: { ...CONFIG_PADRAO.usuario, ...(d?.usuario || {}),
       preferencias: { ...CONFIG_PADRAO.usuario.preferencias, ...(d?.usuario?.preferencias || {}) } },
-    grupos: Array.isArray(d?.grupos) && d.grupos.length ? d.grupos : CONFIG_PADRAO.grupos,
-    grupoSelecionado: d?.grupoSelecionado || ""
+    grupos,
+    grupoSelecionado: selecionado
   };
 }
 function dadosAtuais() { return normalizarDados(obterDadosLocais() || CONFIG_PADRAO); }
@@ -104,7 +140,9 @@ function preencherSelectsGrupo(gs, selecionado) {
     const valorAtual = sel.value;
     sel.replaceChildren(...gs.map(g => {
       const o = document.createElement("option");
-      o.value = g.nome; o.textContent = g.nome;
+      o.value = g.nome;
+      // Claro para o usuário: "Outro" é onde se cria grupo com nome próprio.
+      o.textContent = g.nome === "Outro" ? "Outro — criar grupo com nome próprio" : g.nome;
       return o;
     }));
     // Mantém o valor em uso; senão, usa a habilitação escolhida.
@@ -119,10 +157,76 @@ const CAMPOS_GRUPO_PERSONALIZADO = {
   notaGrupo: "campoGrupoPersonalizadoNota",
   compromissoGrupo: "campoGrupoPersonalizadoCompromisso"
 };
+const GERENCIAR_GRUPO = {
+  contatoGrupo: "gerenciarGrupoContato",
+  notaGrupo: "gerenciarGrupoNota",
+  compromissoGrupo: "gerenciarGrupoCompromisso"
+};
 function atualizarCampoGrupoOutro(selectId) {
   const sel = document.getElementById(selectId);
   const campo = document.getElementById(CAMPOS_GRUPO_PERSONALIZADO[selectId]);
   if (sel && campo) campo.hidden = sel.value !== "Outro";
+  // Grupo criado pelo usuário pode ser renomeado ou excluído (28/12/2026).
+  const gerenciar = document.getElementById(GERENCIAR_GRUPO[selectId]);
+  if (sel && gerenciar) {
+    const personalizado = ehGrupoPersonalizado(sel.value);
+    gerenciar.hidden = !personalizado;
+    const nomeEl = gerenciar.querySelector("[data-nome-grupo]");
+    if (nomeEl) nomeEl.textContent = personalizado ? sel.value : "";
+  }
+}
+/* Atualiza o nome do grupo em todos os itens salvos (contatos, anotações
+   e compromissos). Ao excluir, os itens passam para "Outro" — nada se perde. */
+function atualizarItensGrupo(nomeAntigo, nomeNovo) {
+  [["conectaNewsContatos", "grupo"], ["conectaNewsNotas", "categoria"],
+   ["conectaNewsCompromissos", "categoria"]].forEach(([chave, campo]) => {
+    const lista = lerLocal(chave, []);
+    if (!Array.isArray(lista)) return;
+    let mudou = false;
+    lista.forEach(item => {
+      if (item[campo] === nomeAntigo) { item[campo] = nomeNovo; mudou = true; }
+    });
+    if (mudou) gravarLocal(chave, lista);
+  });
+  if (typeof renderizarContatos === "function") renderizarContatos();
+  if (typeof renderizarNotas === "function") renderizarNotas();
+  if (typeof renderizarCompromissos === "function") renderizarCompromissos();
+  if (typeof renderizarCalendarioMensal === "function") renderizarCalendarioMensal();
+}
+function renomearGrupo(selectId) {
+  const sel = document.getElementById(selectId);
+  const atual = sel?.value;
+  if (!ehGrupoPersonalizado(atual)) return;
+  const novo = String(prompt(`Renomear o grupo "${atual}" para:`, atual) || "").trim();
+  if (!novo || novo === atual) return;
+  const d = dadosAtuais();
+  if (novo.toLowerCase() === "outros" || d.grupos.some(g => g.nome.toLowerCase() === novo.toLowerCase())) {
+    alert(`Já existe um grupo chamado "${novo}". Escolha outro nome.`);
+    return;
+  }
+  d.grupos = d.grupos.map(g => g.nome === atual ? { ...g, nome: novo } : g);
+  if (d.grupoSelecionado === atual) d.grupoSelecionado = novo;
+  salvarDadosLocais(d);
+  atualizarItensGrupo(atual, novo);
+  aplicarGrupos(d.grupos, d.grupoSelecionado);
+  if (sel) sel.value = novo;
+  atualizarTodosCamposGrupoOutro();
+}
+function excluirGrupo(selectId) {
+  const sel = document.getElementById(selectId);
+  const atual = sel?.value;
+  if (!ehGrupoPersonalizado(atual)) return;
+  // Confirmação em duas etapas: o usuário pensa duas vezes antes de agir.
+  if (!confirm(`Excluir o grupo "${atual}"?\n\nSe preferir apenas mudar o nome, cancele e use "Renomear grupo".\nOs itens deste grupo NÃO serão apagados: eles passarão para o grupo "Outro".`)) return;
+  if (!confirm(`Tem certeza? O grupo "${atual}" será excluído definitivamente.`)) return;
+  const d = dadosAtuais();
+  d.grupos = d.grupos.filter(g => g.nome !== atual);
+  if (d.grupoSelecionado === atual) d.grupoSelecionado = "Outro";
+  salvarDadosLocais(d);
+  atualizarItensGrupo(atual, "Outro");
+  aplicarGrupos(d.grupos, d.grupoSelecionado);
+  if (sel) sel.value = "Outro";
+  atualizarTodosCamposGrupoOutro();
 }
 function atualizarTodosCamposGrupoOutro() {
   Object.keys(CAMPOS_GRUPO_PERSONALIZADO).forEach(atualizarCampoGrupoOutro);
@@ -295,6 +399,14 @@ document.addEventListener("DOMContentLoaded", () => {
   prepararCancelarDialogs();
   Object.keys(CAMPOS_GRUPO_PERSONALIZADO).forEach(id =>
     document.getElementById(id)?.addEventListener("change", () => atualizarCampoGrupoOutro(id)));
+  document.querySelectorAll("[data-renomear-grupo]").forEach(b =>
+    b.addEventListener("click", () => renomearGrupo(b.dataset.renomearGrupo)));
+  document.querySelectorAll("[data-excluir-grupo]").forEach(b =>
+    b.addEventListener("click", () => excluirGrupo(b.dataset.excluirGrupo)));
+  // Opções de grupo disponíveis desde a abertura, sem esperar a rede.
+  const dadosIniciais = dadosAtuais();
+  aplicarGrupos(dadosIniciais.grupos, dadosIniciais.grupoSelecionado);
+  atualizarTodosCamposGrupoOutro();
 
   // Restaura a sessão: quem já entrou não volta às boas-vindas,
   // mesmo se a página recarregar ao girar a tela ou minimizar.

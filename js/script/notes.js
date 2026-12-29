@@ -13,6 +13,7 @@ function carregarNotas() {
     if (!n.id) { n.id = "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); mudou = true; }
     if (!n.criadoEm) { n.criadoEm = n.data || new Date().toISOString(); mudou = true; }
     if (!n.data) { n.data = String(n.criadoEm).slice(0, 10); mudou = true; }
+    if (n.categoria === "Outros") { n.categoria = "Outro"; mudou = true; }
   });
   if (mudou) salvarNotas(lista);
   return lista;
@@ -41,14 +42,16 @@ function renderizarNotas() {
       <div class="card-resumo-linha">
         <button type="button" class="card-resumo" data-expandir-nota="${n.id}" aria-expanded="false">
           <span class="card-nome">${escaparNotaHTML(n.titulo)}</span>
+          <span class="categoria card-grupo">${escaparNotaHTML(n.categoria || "Outro")}</span>
           <span class="card-data">${escaparNotaHTML(formatarDataNota(n))}</span>
           <span class="card-seta" aria-hidden="true">▾</span>
         </button>
         <button type="button" class="btn-abrir" data-expandir-nota="${n.id}" aria-expanded="false">Abrir</button>
       </div>
       <div class="card-detalhes" hidden>
+        <p><strong>Grupo:</strong> ${escaparNotaHTML(n.categoria || "Outro")} ·
+           <strong>Data:</strong> ${escaparNotaHTML(formatarDataNota(n))}</p>
         <p>${escaparNotaHTML(n.conteudo)}</p>
-        <span class="categoria">${escaparNotaHTML(n.categoria)}</span>
         <div class="nota-acoes">
           <button type="button" data-edit-nota="${n.id}">Editar</button>
           <button type="button" data-delete-nota="${n.id}">Excluir</button>
