@@ -41,11 +41,13 @@ function renderizarCompromissos() {
       <div class="card-resumo-linha">
         <button type="button" class="card-resumo" data-expandir-comp="${c.id}" aria-expanded="false">
           <span class="card-nome">${escaparHTML(c.titulo)}</span>
+        </button>
+        <div class="card-meta">
           <span class="categoria card-grupo">${escaparHTML(c.categoria || "Outro")}</span>
           <span class="card-data">${escaparHTML(formatarDataBR(c.data || dataHojeISO()))}${c.horario ? " · " + escaparHTML(c.horario) : ""}</span>
           <span class="card-seta" aria-hidden="true">▾</span>
-        </button>
-        <button type="button" class="btn-abrir" data-expandir-comp="${c.id}" aria-expanded="false">Abrir</button>
+          <button type="button" class="btn-abrir" data-expandir-comp="${c.id}" aria-expanded="false">Abrir</button>
+        </div>
       </div>
       <div class="card-detalhes" hidden>
         <p><strong>Data:</strong> ${escaparHTML(formatarDataBR(c.data || dataHojeISO()))} ·

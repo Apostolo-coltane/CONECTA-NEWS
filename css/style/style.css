@@ -104,3 +104,16 @@ body.tema-escuro .btn-abrir.aberto{background:#1c344a;color:#e5eff6}
 .gerenciar-grupo-acoes{display:flex;flex-wrap:wrap;gap:.5rem}
 .gerenciar-grupo-acoes button{flex:1}
 body.tema-escuro .gerenciar-grupo{background:#1c344a}
+
+/* ===== Ajuste 29/12/2026 (print do Apóstolo): título sem espremer =====
+   O título ocupa a largura toda do cartão, na primeira linha; selo do
+   grupo, data e botão Abrir/Fechar descem para a segunda linha.
+   Vale para Anotações, Agenda diária, Contatos e Calendário. */
+.card-resumo-linha{flex-direction:column;align-items:stretch;gap:.55rem;padding:1rem}
+.card-resumo-linha .card-resumo{flex:none;width:100%;padding:0;justify-content:flex-start}
+.card-nome{display:block;width:100%;line-height:1.35;overflow-wrap:break-word}
+.card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .65rem}
+.card-meta .card-grupo{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.card-meta .card-data{white-space:normal}
+.card-meta .btn-abrir{margin-left:auto}
+.recolhivel.aberto .card-seta{transform:rotate(180deg)}

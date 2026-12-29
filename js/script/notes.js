@@ -42,11 +42,13 @@ function renderizarNotas() {
       <div class="card-resumo-linha">
         <button type="button" class="card-resumo" data-expandir-nota="${n.id}" aria-expanded="false">
           <span class="card-nome">${escaparNotaHTML(n.titulo)}</span>
+        </button>
+        <div class="card-meta">
           <span class="categoria card-grupo">${escaparNotaHTML(n.categoria || "Outro")}</span>
           <span class="card-data">${escaparNotaHTML(formatarDataNota(n))}</span>
           <span class="card-seta" aria-hidden="true">▾</span>
-        </button>
-        <button type="button" class="btn-abrir" data-expandir-nota="${n.id}" aria-expanded="false">Abrir</button>
+          <button type="button" class="btn-abrir" data-expandir-nota="${n.id}" aria-expanded="false">Abrir</button>
+        </div>
       </div>
       <div class="card-detalhes" hidden>
         <p><strong>Grupo:</strong> ${escaparNotaHTML(n.categoria || "Outro")} ·

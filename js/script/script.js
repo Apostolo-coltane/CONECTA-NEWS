@@ -270,6 +270,7 @@ function alternarAbrir(botao) {
   if (!detalhes) return;
   const abrir = detalhes.hidden;
   detalhes.hidden = !abrir;
+  cartao.classList.toggle("aberto", abrir);
   cartao.querySelectorAll(".card-resumo, .btn-abrir").forEach(b => {
     b.setAttribute("aria-expanded", abrir ? "true" : "false");
     b.classList.toggle("aberto", abrir);

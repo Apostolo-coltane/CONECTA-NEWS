@@ -42,10 +42,12 @@ function renderizarContatos() {
       <div class="card-resumo-linha">
         <button type="button" class="card-resumo" data-expandir="${c.id}" aria-expanded="false">
           <span class="card-nome">${textoContato(c.nome)}</span>
+        </button>
+        <div class="card-meta">
           <span class="categoria card-grupo">${textoContato(c.grupo || "Outro")}</span>
           <span class="card-seta" aria-hidden="true">▾</span>
-        </button>
-        <button type="button" class="btn-abrir" data-expandir="${c.id}" aria-expanded="false">Abrir</button>
+          <button type="button" class="btn-abrir" data-expandir="${c.id}" aria-expanded="false">Abrir</button>
+        </div>
       </div>
       <div class="card-detalhes" hidden>
         <p><strong>Grupo:</strong> ${textoContato(c.grupo || "Outro")}</p>
