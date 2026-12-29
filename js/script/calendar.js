@@ -116,6 +116,7 @@ function mostrarDetalhesDia(dia, mes, ano, compromissosDia) {
         <div class="card-detalhes" hidden>
           <p><strong>Data:</strong> ${dataBR} · <strong>Horário:</strong> ${textoSeguro(comp.horario)} ·
              <strong>Grupo:</strong> ${textoSeguro(comp.categoria === "Outros" ? "Outro" : (comp.categoria || "Outro"))}</p>
+          <p><strong>Alarme:</strong> ${typeof rotuloAlarme === "function" ? rotuloAlarme(comp.alarmeMinutos) : (comp.alarmeMinutos ? comp.alarmeMinutos + " minutos antes" : "sem aviso")}</p>
           ${comp.descricao ? `<p><strong>Descrição:</strong> ${textoSeguro(comp.descricao)}</p>` : ""}
           <div class="compromisso-acoes">
             <button type="button" data-editar-cal="${textoSeguro(comp.id || "")}">Editar</button>

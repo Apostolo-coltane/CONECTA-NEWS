@@ -339,7 +339,7 @@ const FORMULARIOS_RASCUNHO = {
             "contatoEndereco", "contatoGrupo", "contatoGrupoPersonalizado"],
   nota: ["notaId", "notaTitulo", "notaConteudo", "notaGrupo", "notaGrupoPersonalizado"],
   compromisso: ["compromissoId", "compromissoTitulo", "compromissoData", "compromissoHorario",
-                "compromissoDescricao", "compromissoGrupo", "compromissoGrupoPersonalizado"]
+                "compromissoDescricao", "compromissoAlarme", "compromissoGrupo", "compromissoGrupoPersonalizado"]
 };
 function salvarRascunho(nome) {
   const ids = FORMULARIOS_RASCUNHO[nome];

@@ -41,6 +41,11 @@
       no navegador do celular, ou use a versão publicada.
     </p>
 
+    <div class="aviso-alarme" id="avisoAlarme" role="alert" hidden>
+      <div data-avisos-alarme></div>
+      <button type="button" class="secondary-button" id="fecharAvisoAlarme">Entendi</button>
+    </div>
+
     <main id="appContainer">
       <section id="telaInicio" class="tela ativa">
         <div class="screen-heading">
@@ -63,6 +68,15 @@
           <div><p class="eyebrow">Pessoas</p><h2>Contatos</h2>
           <p>Cadastre e organize as pessoas importantes para você. Toque no nome para ver os detalhes.</p></div>
           <button type="button" class="primary-button" id="novoContato">+ Novo contato</button>
+        </div>
+        <div class="importacao-contatos">
+          <div class="importacao-acoes">
+            <button type="button" class="secondary-button" id="importarContatosAparelho">📇 Importar da agenda do aparelho</button>
+            <button type="button" class="secondary-button" id="importarContatosVCF">Importar arquivo .vcf</button>
+            <input type="file" id="arquivoVCF" accept=".vcf,text/vcard,text/x-vcard" hidden>
+          </div>
+          <p class="field-hint" id="dicaImportacaoContatos">Você escolhe quais contatos importar; os que já existem não são duplicados e nada sai do seu aparelho. Importados entram no grupo Outro.</p>
+          <p class="status-importacao" id="statusImportacaoContatos" aria-live="polite"></p>
         </div>
         <div id="listaContatos" class="content-list"></div>
       </section>
@@ -161,6 +175,19 @@
       <label>Data<input id="compromissoData" type="date" required></label>
       <label>Horário<input id="compromissoHorario" type="time" required></label>
       <label>Descrição <span>(opcional)</span><textarea id="compromissoDescricao" rows="2" placeholder="Detalhes do compromisso... o campo se expande conforme você escreve"></textarea></label>
+      <label>Aviso (alarme)
+        <select id="compromissoAlarme">
+          <option value="">Sem aviso</option>
+          <option value="1">1 minuto antes</option>
+          <option value="5">5 minutos antes</option>
+          <option value="15">15 minutos antes</option>
+          <option value="30" selected>30 minutos antes</option>
+          <option value="60">1 hora antes</option>
+          <option value="120">2 horas antes</option>
+          <option value="180">3 horas antes</option>
+        </select>
+        <span class="field-hint">O aviso toca com o aplicativo aberto (e pode aparecer como notificação, se você permitir). Com o aplicativo totalmente fechado, o navegador pode não avisar.</span>
+      </label>
       <label>Grupo<select id="compromissoGrupo"></select></label>
       <label id="campoGrupoPersonalizadoCompromisso" hidden>Nome do seu grupo
         <input id="compromissoGrupoPersonalizado" placeholder="Ex.: Ministério de Louvor">
@@ -187,5 +214,6 @@
   <script src="js/script/notes.js" defer></script>
   <script src="js/script/agenda.js" defer></script>
   <script src="js/script/calendar.js" defer></script>
+  <script src="js/script/importacao-alarmes.js" defer></script>
 </body>
 </html>

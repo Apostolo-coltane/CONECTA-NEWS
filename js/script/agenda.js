@@ -53,6 +53,7 @@ function renderizarCompromissos() {
         <p><strong>Data:</strong> ${escaparHTML(formatarDataBR(c.data || dataHojeISO()))} ·
            <strong>Horário:</strong> ${escaparHTML(c.horario)} ·
            <strong>Grupo:</strong> ${escaparHTML(c.categoria || "Outro")}</p>
+        <p><strong>Alarme:</strong> ${typeof rotuloAlarme === "function" ? rotuloAlarme(c.alarmeMinutos) : (c.alarmeMinutos ? c.alarmeMinutos + " minutos antes" : "sem aviso")}</p>
         ${c.descricao ? `<p><strong>Descrição:</strong> ${escaparHTML(c.descricao)}</p>` : ""}
         <div class="compromisso-acoes">
           <button type="button" data-edit-comp="${c.id}">Editar</button>
@@ -78,6 +79,7 @@ function abrirCompromisso(id) {
   document.getElementById("dialogCompromissoTitulo").textContent = id ? "Editar compromisso" : "Novo compromisso";
   document.getElementById("compromissoData").value = dataHojeISO();
   document.getElementById("compromissoHorario").value = "09:00";
+  document.getElementById("compromissoAlarme").value = "30";
   if (id) {
     const c = carregarCompromissos().find(x => x.id === id);
     if (c) {
@@ -85,6 +87,7 @@ function abrirCompromisso(id) {
       document.getElementById("compromissoData").value = c.data || dataHojeISO();
       document.getElementById("compromissoHorario").value = c.horario || "09:00";
       document.getElementById("compromissoDescricao").value = c.descricao || "";
+      document.getElementById("compromissoAlarme").value = c.alarmeMinutos ? String(c.alarmeMinutos) : "";
       const sel = document.getElementById("compromissoGrupo");
       if (![...sel.options].some(o => o.value === c.categoria) && typeof garantirGrupo === "function")
         garantirGrupo(c.categoria);
@@ -117,6 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
       data: document.getElementById("compromissoData").value,
       horario: document.getElementById("compromissoHorario").value,
       descricao: document.getElementById("compromissoDescricao").value.trim(),
+      alarmeMinutos: Number(document.getElementById("compromissoAlarme").value) || null,
       categoria: typeof resolverGrupo === "function"
         ? resolverGrupo("compromissoGrupo", "compromissoGrupoPersonalizado")
         : document.getElementById("compromissoGrupo").value
@@ -128,9 +132,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     else {
       const i = compromissos.findIndex(c => c.id === id);
-      if (i >= 0) compromissos[i] = { ...compromissos[i], ...dados, atualizadoEm: agora };
+      if (i >= 0) {
+        const anterior = compromissos[i];
+        const mudouAlarme = anterior.data !== dados.data || anterior.horario !== dados.horario ||
+          Number(anterior.alarmeMinutos || 0) !== Number(dados.alarmeMinutos || 0);
+        compromissos[i] = { ...anterior, ...dados, atualizadoEm: agora,
+          ...(mudouAlarme ? { alarmeDisparadoPara: null } : {}) };
+      }
     }
     salvarCompromissos(compromissos);
+    if (typeof prepararAlarmeCompromisso === "function") prepararAlarmeCompromisso(dados);
     if (typeof limparRascunho === "function") limparRascunho("compromisso");
     document.getElementById("dialogCompromisso").close();
     renderizarCompromissos();
