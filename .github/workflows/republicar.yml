@@ -1,0 +1,32 @@
+name: Republicar Conecta News corrigido
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  republicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Substituir conteudo pelo ZIP corrigido mantendo README
+        run: |
+          set -euo pipefail
+          test -f conecta-news-v11-final.zip
+          cp README.md /tmp/README.md
+          rm -rf /tmp/extract
+          mkdir -p /tmp/extract
+          unzip -q conecta-news-v11-final.zip -d /tmp/extract
+          test -d /tmp/extract/conecta-news-v11
+          test -f /tmp/extract/conecta-news-v11/index.html
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/extract/conecta-news-v11/. .
+          cp /tmp/README.md README.md
+          ls -la
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Corrigir ocorrencias do Conecta News (v11): opcoes completas ao salvar, Outro com nome proprio e renomear/excluir grupo com confirmacao"
+          git push origin HEAD:main
