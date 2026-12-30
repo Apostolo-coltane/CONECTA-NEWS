@@ -133,3 +133,38 @@ body.tema-escuro .status-importacao{color:#9fd3f5}
 .aviso-alarme p{margin:.25rem 0}
 body.tema-escuro .aviso-alarme{background:#3a2c10;color:#ffd98a}
 @media(max-width:640px){.aviso-alarme{flex-direction:column;align-items:stretch}}
+
+/* ===== Cadastro de fundador (29/12/2026) =====
+   Convite opcional na tela inicial; não trava o uso gratuito. */
+.convite-fundador{margin-top:1rem;padding:1.1rem;border:2px solid #f1b652;
+  border-radius:.85rem;background:linear-gradient(145deg,#fff7e6,#fff);
+  box-shadow:var(--shadow)}
+.convite-fundador h3{margin:.1rem 0 .5rem;font-size:1.25rem;color:var(--blue-dark)}
+.convite-fundador p{margin:.35rem 0 .9rem;color:var(--ink)}
+.convite-fundador .primary-button{width:100%}
+.fundador-cartao{padding:1rem;border:1px solid var(--line);border-radius:.85rem;
+  background:var(--paper);box-shadow:var(--shadow)}
+.fundador-cartao h3{margin:.1rem 0 .5rem;color:var(--blue-dark)}
+.fundador-cartao form,.fundador-cartao #confirmacaoFundador{display:grid;gap:.75rem;margin-top:1rem}
+.fundador-cartao label{display:grid;gap:.3rem;font-weight:700}
+.fundador-cartao label span{font-weight:400;color:var(--muted)}
+.fundador-cartao input,.fundador-cartao select,.fundador-cartao textarea{
+  width:100%;padding:.65rem;border:1px solid var(--line);border-radius:.4rem;
+  background:#fff;color:var(--ink)}
+.consentimento-fundador{display:flex!important;align-items:flex-start;gap:.6rem;
+  padding:.8rem;border:1px solid var(--line);border-radius:.6rem;background:var(--bg);
+  font-weight:400}
+.consentimento-fundador input{width:22px;height:22px;flex:0 0 auto;margin-top:.1rem}
+.consentimento-fundador span{color:var(--ink)}
+.numero-fundador{font-size:1.15rem;color:var(--blue-dark);overflow-wrap:anywhere}
+.fundador-acoes{display:flex;flex-wrap:wrap;gap:.5rem}
+.fundador-acoes>*{flex:1 1 200px}
+.fundador-botao-email{display:grid;place-items:center;text-decoration:none;text-align:center}
+.status-fundador{margin:.8rem 0 0;font-weight:700;color:#b42318}
+.status-fundador:empty{display:none}
+body.tema-escuro .convite-fundador{background:linear-gradient(145deg,#3a2c10,#11263a)}
+body.tema-escuro .convite-fundador h3,body.tema-escuro .fundador-cartao h3,
+body.tema-escuro .numero-fundador{color:#9fd3f5}
+body.tema-escuro .fundador-cartao input,body.tema-escuro .fundador-cartao select,
+body.tema-escuro .fundador-cartao textarea{background:#1c344a;color:#e5eff6;border-color:#29445b}
+body.tema-escuro .consentimento-fundador{background:#1c344a}

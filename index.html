@@ -60,6 +60,69 @@
           <button type="button" class="btn-atalho teal" data-target="telaConfig"><span>⚙</span>Configurações</button>
           <button type="button" class="btn-atalho gray" id="btnToggleTemaInicio"><span>🎨</span>Tema claro/escuro</button>
         </div>
+        <div class="convite-fundador" id="conviteFundador">
+          <p class="eyebrow">Cristo Reina MOMSOE</p>
+          <h3 id="conviteFundadorTitulo">Faça parte das conquistas</h3>
+          <p id="conviteFundadorTexto">Cadastre-se como fundador e ganhe 60 dias de Premium em todo o ecossistema Cristo Reina MOMSOE, incluindo o CONECTA MAIS e a CRIA IA quando forem lançados, contados da ativação. O prêmio deve ser resgatado em até 90 dias após o lançamento oficial do CONECTA MAIS; depois desse prazo, ele expira (não é vitalício). O cadastro é opcional: o Conecta News continua gratuito para você.</p>
+          <button type="button" class="primary-button" id="btnConviteFundador" data-target="telaFundador">Quero ser fundador</button>
+        </div>
+      </section>
+
+      <section id="telaFundador" class="tela">
+        <button type="button" class="btn-voltar-inicio" data-target="telaInicio">← Início</button>
+        <div class="screen-heading">
+          <p class="eyebrow">Cristo Reina MOMSOE</p>
+          <h2>Faça parte das conquistas</h2>
+          <p>Cadastro de fundador do Conecta News. É opcional e não trava o uso gratuito do aplicativo.</p>
+        </div>
+        <div class="fundador-cartao">
+          <h3>Prêmio de fundador</h3>
+          <p>60 dias de Premium em todo o ecossistema Cristo Reina MOMSOE, incluindo o CONECTA MAIS e a CRIA IA quando forem lançados, contados da ativação. O prêmio deve ser resgatado em até 90 dias após o lançamento oficial do CONECTA MAIS; depois desse prazo, ele expira (não é vitalício).</p>
+          <form id="formFundador" novalidate>
+            <label>Nome completo<input id="fundadorNome" required autocomplete="name"></label>
+            <label>WhatsApp (com DDD)<input id="fundadorWhatsapp" required inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999"></label>
+            <label>E-mail<input id="fundadorEmail" type="email" required autocomplete="email"></label>
+            <label>Igreja<input id="fundadorIgreja" required autocomplete="organization"></label>
+            <label>Função
+              <select id="fundadorFuncao" required>
+                <option value="">Escolha sua função</option>
+                <option>Pastor(a)</option>
+                <option>Evangelista</option>
+                <option>Missionário(a)</option>
+                <option>Presbítero(a)</option>
+                <option>Diácono/Diaconisa</option>
+                <option>Líder de ministério</option>
+                <option>Membro</option>
+                <option value="Outro">Outro — escrever minha função</option>
+              </select>
+            </label>
+            <label id="campoOutraFuncao" hidden>Nome da sua função
+              <input id="fundadorOutraFuncao" placeholder="Ex.: Cooperador">
+            </label>
+            <label>Cidade/UF <span>(opcional)</span><input id="fundadorCidadeUf" autocomplete="address-level2" placeholder="Ex.: Rio de Janeiro/RJ"></label>
+            <label class="consentimento-fundador">
+              <input type="checkbox" id="fundadorConsentimento" required>
+              <span>Autorizo o Cristo Reina MOMSOE a guardar os dados acima para contato e para o registro do meu prêmio de fundador. Sei que posso pedir a exclusão dos meus dados quando quiser.</span>
+            </label>
+            <p class="field-hint">Ao enviar, abriremos o seu e-mail já preenchido para conectanews.avi@gmail.com, com os seus dados e o seu número de fundador: toque em enviar no seu aplicativo de e-mail para concluir a inscrição.</p>
+            <button type="submit" class="primary-button">Enviar inscrição de fundador</button>
+          </form>
+          <div id="confirmacaoFundador" hidden>
+            <h3>Inscrição de fundador registrada 🎉</h3>
+            <p>Seu número de fundador é <strong class="numero-fundador" id="numeroFundador"></strong><br>
+            Registrado em <span id="dataFundador"></span>.</p>
+            <p><strong>Para concluir:</strong> toque em enviar no seu aplicativo de e-mail, na mensagem já preenchida para conectanews.avi@gmail.com. Se o e-mail não abriu, toque no botão abaixo.</p>
+            <div class="fundador-acoes">
+              <a class="primary-button fundador-botao-email" id="btnEnviarEmailFundador" href="#">Abrir e-mail de inscrição</a>
+              <button type="button" class="secondary-button" id="btnCopiarComprovante">Copiar comprovante</button>
+              <button type="button" class="secondary-button" id="btnCorrigirFundador">Corrigir meus dados</button>
+            </div>
+            <label>Comprovante (guarde o seu número)
+              <textarea id="comprovanteFundador" rows="9" readonly></textarea>
+            </label>
+          </div>
+          <p class="status-fundador" id="statusFundador" aria-live="polite"></p>
+        </div>
       </section>
 
       <section id="telaContatos" class="tela">
@@ -215,5 +278,6 @@
   <script src="js/script/agenda.js" defer></script>
   <script src="js/script/calendar.js" defer></script>
   <script src="js/script/importacao-alarmes.js" defer></script>
+  <script src="js/script/cadastro-fundador.js" defer></script>
 </body>
 </html>
