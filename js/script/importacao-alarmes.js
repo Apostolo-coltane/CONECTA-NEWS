@@ -108,20 +108,34 @@ function instanteAlarme(c) {
   return new Date(inicio.getTime() - m * 60000);
 }
 /* Dispara quando chega a hora do aviso e ainda faz sentido avisar:
-   até 15 minutos depois do início (app aberto atrasado). Depois disso,
+   até 60 minutos depois do início (app reaberto atrasado, ex.: estava
+   fechado na hora do aviso — ocorrência 30/12/2026). Depois disso,
    não assusta o usuário com aviso velho. */
 function deveDispararAlarme(c, agora = new Date()) {
   const aviso = instanteAlarme(c);
   const inicio = instanteCompromisso(c);
   if (!aviso || !inicio) return false;
   if (c.alarmeDisparadoPara === aviso.toISOString()) return false;
-  return agora >= aviso && agora <= new Date(inicio.getTime() + 15 * 60000);
+  return agora >= aviso && agora <= new Date(inicio.getTime() + 60 * 60000);
+}
+/* Próximo instante de aviso ainda por vir (para agendar a verificação
+   na hora exata, sem depender só do intervalo periódico). */
+function proximoInstanteAlarme(lista, agora = new Date()) {
+  let proximo = null;
+  (lista || []).forEach(c => {
+    const aviso = instanteAlarme(c);
+    if (!aviso || aviso <= agora) return;
+    if (c.alarmeDisparadoPara === aviso.toISOString()) return;
+    if (!proximo || aviso < proximo) proximo = aviso;
+  });
+  return proximo;
 }
 if (typeof globalThis !== "undefined") {
   globalThis.ConectaImportacaoAlarmes = {
     normalizarTelefoneImportacao, normalizarNomeImportacao,
     separarImportacaoContatos, analisarVCF, rotuloAlarme,
-    instanteCompromisso, instanteAlarme, deveDispararAlarme
+    instanteCompromisso, instanteAlarme, deveDispararAlarme,
+    proximoInstanteAlarme
   };
 }
 
@@ -196,6 +210,99 @@ async function importarArquivoVCF(arquivo) {
 }
 
 /* ---------- Alarme de compromissos ---------- */
+/* Som do alarme (ocorrência 30/12/2026: "o alarme não tocou").
+   Causa provável: antes não havia som nenhum — só faixa visual,
+   vibração curta e notificação (que depende de permissão); com o app
+   fechado/minimizado o navegador congela a verificação de PWA.
+   Agora há um alerta sonoro padrão, gerado no aparelho (sem arquivo),
+   em volume alto, repetindo até o usuário tocar em "Entendi"
+   (com trava de segurança de 5 minutos). O navegador só libera áudio
+   depois de um toque do usuário: por isso o som é "destravado" em
+   qualquer toque na tela e ao salvar compromisso com alarme. */
+let contextoAudioAlarme = null;
+let alarmeTocando = false;
+let alarmeSomPendente = false;
+let timerRepeticaoAlarme = null;
+let timerParadaAlarme = null;
+function somAlarmeAtivado() {
+  try {
+    if (typeof dadosAtuais === "function")
+      return dadosAtuais().usuario.preferencias.alarmeSom !== false;
+  } catch { /* segue ligado */ }
+  return true;
+}
+function obterContextoAudio() {
+  if (typeof window === "undefined") return null;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!contextoAudioAlarme) contextoAudioAlarme = new AC();
+  return contextoAudioAlarme;
+}
+function desbloquearAudioAlarme() {
+  const ctx = obterContextoAudio();
+  if (!ctx) return;
+  if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  if (alarmeSomPendente && ctx.state === "running") iniciarSomAlarme();
+}
+/* Um ciclo do alerta: dois tons altos e claros (880 Hz e 1318 Hz),
+   com compressor para não distorcer no volume máximo do aparelho. */
+function tocarCicloAlarme(ctx) {
+  const compressor = ctx.createDynamicsCompressor();
+  compressor.connect(ctx.destination);
+  [[880, 0], [1318, 0.42], [880, 0.84]].forEach(([freq, atraso]) => {
+    const osc = ctx.createOscillator();
+    const ganho = ctx.createGain();
+    const t = ctx.currentTime + atraso;
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    ganho.gain.setValueAtTime(0.0001, t);
+    ganho.gain.exponentialRampToValueAtTime(0.95, t + 0.03);
+    ganho.gain.setValueAtTime(0.95, t + 0.3);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, t + 0.38);
+    osc.connect(ganho).connect(compressor);
+    osc.start(t);
+    osc.stop(t + 0.4);
+  });
+}
+function iniciarSomAlarme(opcoes = {}) {
+  if (alarmeTocando) return true;
+  if (!somAlarmeAtivado() && !opcoes.forcar) return false;
+  const ctx = obterContextoAudio();
+  if (!ctx) return false;
+  if (ctx.state !== "running") {
+    // Sem toque do usuário ainda nesta abertura, o navegador segura o
+    // áudio: fica pendente e toca no primeiro toque na tela.
+    alarmeSomPendente = true;
+    ctx.resume().then(() => { if (alarmeSomPendente) iniciarSomAlarme(opcoes); }).catch(() => {});
+    return false;
+  }
+  alarmeSomPendente = false;
+  alarmeTocando = true;
+  const ciclo = () => {
+    tocarCicloAlarme(ctx);
+    if (typeof navigator !== "undefined" && navigator.vibrate)
+      navigator.vibrate([300, 120, 300]);
+  };
+  ciclo();
+  timerRepeticaoAlarme = setInterval(ciclo, 1600);
+  // Trava de segurança: para sozinho após 5 minutos (ou no teste, antes).
+  timerParadaAlarme = setTimeout(pararSomAlarme, opcoes.duracaoMaxMs || 5 * 60000);
+  return true;
+}
+function pararSomAlarme() {
+  alarmeTocando = false;
+  alarmeSomPendente = false;
+  if (timerRepeticaoAlarme) clearInterval(timerRepeticaoAlarme);
+  if (timerParadaAlarme) clearTimeout(timerParadaAlarme);
+  timerRepeticaoAlarme = timerParadaAlarme = null;
+  if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate(0);
+}
+/* Botão "Testar som do alarme" nas Configurações: 3 ciclos e para. */
+function testarSomAlarme() {
+  pararSomAlarme();
+  desbloquearAudioAlarme();
+  return iniciarSomAlarme({ forcar: true, duracaoMaxMs: 4800 });
+}
 function mostrarAvisoNoApp(titulo, texto) {
   const caixa = typeof document !== "undefined" && document.getElementById("avisoAlarme");
   if (!caixa) return;
@@ -214,10 +321,13 @@ async function notificarNavegador(titulo, texto, tag) {
   if (typeof Notification === "undefined" || Notification.permission !== "granted") return false;
   try {
     const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : null;
+    const opcoes = { body: texto, tag, icon: "assets/icons/icon-192.png",
+      badge: "assets/icons/icon-192.png", requireInteraction: true,
+      renotify: true, silent: false, vibrate: [300, 120, 300, 120, 300] };
     if (reg?.showNotification) {
-      await reg.showNotification(titulo, { body: texto, tag, icon: "assets/icons/icon-192.png" });
+      await reg.showNotification(titulo, opcoes);
     } else {
-      new Notification(titulo, { body: texto, tag, icon: "assets/icons/icon-192.png" });
+      new Notification(titulo, opcoes);
     }
     return true;
   } catch { return false; }
@@ -226,6 +336,10 @@ async function notificarNavegador(titulo, texto, tag) {
    a permissão (nunca ao abrir o app). */
 async function prepararAlarmeCompromisso(dados) {
   if (!Number(dados?.alarmeMinutos)) return;
+  // Salvar é um gesto do usuário: destrava o áudio já, para o som
+  // poder tocar na hora do aviso com o app aberto.
+  desbloquearAudioAlarme();
+  agendarProximaVerificacaoAlarme();
   if (typeof Notification === "undefined") {
     mostrarAvisoNoApp("⏰ Aviso dentro do app:",
       "este navegador não tem notificações; o aviso do compromisso aparecerá aqui dentro, com o app aberto.");
@@ -256,10 +370,23 @@ function verificarAlarmes(agora = new Date()) {
     const texto = `Compromisso ${quando}`;
     mostrarAvisoNoApp(titulo, texto);
     notificarNavegador(titulo, texto, "conecta-alarme-" + c.id);
-    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    if (typeof navigator !== "undefined" && navigator.vibrate) navigator.vibrate([300, 120, 300]);
   });
   if (mudou && typeof salvarCompromissos === "function") salvarCompromissos(lista);
+  if (disparados) iniciarSomAlarme();
+  agendarProximaVerificacaoAlarme();
   return disparados;
+}
+/* Agenda a verificação para a hora exata do próximo aviso (com o app
+   aberto), em vez de depender só do intervalo periódico. */
+let timerProximoAlarme = null;
+function agendarProximaVerificacaoAlarme() {
+  if (typeof carregarCompromissos !== "function" || typeof setTimeout === "undefined") return;
+  if (timerProximoAlarme) clearTimeout(timerProximoAlarme);
+  const proximo = proximoInstanteAlarme(carregarCompromissos());
+  if (!proximo) return;
+  const espera = Math.min(proximo.getTime() - Date.now(), 2147483647);
+  timerProximoAlarme = setTimeout(() => verificarAlarmes(), Math.max(espera, 0));
 }
 
 if (typeof document !== "undefined") {
@@ -280,6 +407,7 @@ if (typeof document !== "undefined") {
         "use o arquivo .vcf exportado do aplicativo de contatos. Você escolhe o que importar e nada sai do seu aparelho.";
     }
     document.getElementById("fecharAvisoAlarme")?.addEventListener("click", () => {
+      pararSomAlarme();
       const caixa = document.getElementById("avisoAlarme");
       if (caixa) {
         caixa.hidden = true;
@@ -287,9 +415,14 @@ if (typeof document !== "undefined") {
         if (lista) lista.innerHTML = "";
       }
     });
-    // Verificação periódica com o app aberto/instalado e ao voltar a ele.
+    // O navegador só libera o som após um toque: qualquer toque na
+    // tela destrava o áudio para o alarme poder tocar depois.
+    document.addEventListener("pointerdown", desbloquearAudioAlarme);
+    document.addEventListener("keydown", desbloquearAudioAlarme);
+    // Verificação periódica com o app aberto/instalado e ao voltar a ele,
+    // mais a verificação agendada para a hora exata do próximo aviso.
     verificarAlarmes();
-    setInterval(() => verificarAlarmes(), 20000);
+    setInterval(() => verificarAlarmes(), 10000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) verificarAlarmes(); });
     window.addEventListener("focus", () => verificarAlarmes());
   });

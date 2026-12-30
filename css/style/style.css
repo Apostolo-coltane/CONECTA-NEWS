@@ -168,3 +168,79 @@ body.tema-escuro .numero-fundador{color:#9fd3f5}
 body.tema-escuro .fundador-cartao input,body.tema-escuro .fundador-cartao select,
 body.tema-escuro .fundador-cartao textarea{background:#1c344a;color:#e5eff6;border-color:#29445b}
 body.tema-escuro .consentimento-fundador{background:#1c344a}
+
+/* ===== Ocorrências 30/12/2026: tema escuro legível + tema Espiritual =====
+   No tema escuro, textos pretos ficavam ilegíveis: o diálogo e os campos
+   herdavam a cor padrão preta do navegador sobre o fundo escuro.
+   Correção: diálogo e campos seguem a cor do tema, e todos os textos
+   secundários ganham contraste nos três temas. */
+input,select,textarea{color:inherit}
+::placeholder{color:var(--muted);opacity:1}
+.contact-dialog{color:var(--ink);background:var(--paper)}
+.config-opcao select,.config-opcao input[type="text"]{padding:.55rem;
+  border:1px solid var(--line);border-radius:.4rem;background:var(--paper);color:var(--ink)}
+body.tema-escuro{color-scheme:dark}
+body.tema-escuro .screen-heading h2,body.tema-escuro .groups-panel h3,
+body.tema-escuro .nota-card h3,body.tema-escuro .compromisso-card h3,
+body.tema-escuro .contact-card h3,body.tema-escuro .dialog-heading h2,
+body.tema-escuro .config-opcao,body.tema-escuro .gerenciar-grupo,
+body.tema-escuro .detalhes-dia h4{color:#e5eff6}
+body.tema-escuro .card-detalhes p strong{color:#e5eff6}
+body.tema-escuro .nota-acoes button,body.tema-escuro .compromisso-acoes button{
+  background:#1c344a;color:#e5eff6}
+body.tema-escuro .config-opcao select{background:#1c344a;color:#e5eff6;border-color:#29445b}
+body.tema-escuro .dialog-heading button{color:#e5eff6}
+body.tema-escuro .danger{color:#ff9d94!important}
+body.tema-escuro .status-fundador{color:#ff9d94}
+body.tema-escuro a{color:#9fd3f5}
+body.tema-escuro .card-actions a{color:#e5eff6}
+body.tema-escuro .eyebrow{color:#f2bd5b}
+
+/* Tema Espiritual: grená, dourado e creme (identidade Cristo Reina). */
+body.tema-espiritual{--blue:#7b1e2b;--blue-dark:#5c1220;--paper:#fffaf0;
+  --bg:#f7f0e1;--ink:#3d1420;--muted:#75534a;--line:#e0c9a0;
+  --shadow:0 14px 36px #5c12201f;color-scheme:light}
+body.tema-espiritual .welcome-screen{
+  background:radial-gradient(circle at 80% 15%,#d4a01766,transparent 25%),
+  linear-gradient(145deg,#4a0d19,#7b1e2b)}
+body.tema-espiritual .app-header{
+  background:linear-gradient(100deg,#5c1220,#7b1e2b);
+  border-bottom:3px solid #d4a017;box-shadow:0 3px 12px #4a0d1980}
+body.tema-espiritual .app-title p{color:#f3ddba}
+body.tema-espiritual .app-footer{background:#5c1220;color:#f3ddba}
+body.tema-espiritual .eyebrow{color:#8a5a00}
+body.tema-espiritual .welcome-screen .eyebrow{color:#f2bd5b}
+body.tema-espiritual .secondary-button{background:#f3e5c8;color:#5c1220}
+body.tema-espiritual .btn-atalho.blue{background:linear-gradient(145deg,#93263a,#5c1220)}
+body.tema-espiritual .btn-atalho.gray{background:linear-gradient(145deg,#96690f,#7a5208)}
+body.tema-espiritual .btn-voltar-inicio{color:#5c1220}
+body.tema-espiritual .btn-voltar-inicio:hover{background:#f3e5c8}
+body.tema-espiritual .nav-button:hover,body.tema-espiritual .nav-button.active{
+  background:#f3e5c8;color:#5c1220}
+body.tema-espiritual .side-menu{background:#fffaf0}
+body.tema-espiritual .side-menu-heading{color:#5c1220}
+body.tema-espiritual .nota-card,body.tema-espiritual .compromisso-card,
+body.tema-espiritual .contact-card,body.tema-espiritual .config-opcao{background:#fffaf0}
+body.tema-espiritual .nota-acoes button,body.tema-espiritual .compromisso-acoes button,
+body.tema-espiritual .card-actions button,body.tema-espiritual .card-actions a{
+  background:#f7f0e1;color:#5c1220}
+body.tema-espiritual .danger{color:#a1121f!important}
+body.tema-espiritual .btn-abrir.aberto{background:#f3e5c8;color:#5c1220}
+body.tema-espiritual .dia-calendario{background:#fffaf0;color:#3d1420}
+body.tema-espiritual .dia-hoje{outline-color:#b8860b}
+body.tema-espiritual .dia-com-compromisso{background:#7b1e2b;color:#fff}
+body.tema-espiritual .gerenciar-grupo{background:#f7f0e1}
+body.tema-espiritual .status-importacao{color:#5c1220}
+body.tema-espiritual .convite-fundador{border-color:#d4a017;
+  background:linear-gradient(145deg,#fdf3d8,#fffaf0)}
+body.tema-espiritual .convite-fundador h3,body.tema-espiritual .fundador-cartao h3,
+body.tema-espiritual .numero-fundador{color:#5c1220}
+body.tema-espiritual .fundador-cartao input,body.tema-espiritual .fundador-cartao select,
+body.tema-espiritual .fundador-cartao textarea,
+body.tema-espiritual .contact-dialog input,body.tema-espiritual .contact-dialog textarea,
+body.tema-espiritual .contact-dialog select{background:#fff;color:#3d1420}
+body.tema-espiritual .consentimento-fundador{background:#f7f0e1}
+body.tema-espiritual .storage-warning,body.tema-espiritual .aviso-alarme{
+  background:#fdf3d8;color:#6b4a00;border-color:#d4a017}
+body.tema-espiritual a{color:#7b1e2b}
+body.tema-espiritual .card-actions a{color:#5c1220}

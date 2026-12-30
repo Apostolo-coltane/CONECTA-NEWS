@@ -11,7 +11,7 @@ const CONECTA_DATA_KEY = "conectaNewsData";
 const SESSAO_KEY = "conectaNewsSessao";
 const RASCUNHOS_KEY = "conectaNewsRascunhos";
 const CONFIG_PADRAO = {
-  usuario: { nome: "Usuário", preferencias: { tema: "claro", notificacoes: true, idioma: "pt-BR" } },
+  usuario: { nome: "Usuário", preferencias: { tema: "claro", notificacoes: true, idioma: "pt-BR", alarmeSom: true } },
   grupos: [
     { nome: "Profissional", cor: "#1976d2" }, { nome: "Familiar", cor: "#2e7d32" },
     { nome: "Estudo", cor: "#7b1fa2" }, { nome: "Esporte", cor: "#ef6c00" },
@@ -98,7 +98,7 @@ function normalizarDados(d) {
 }
 function dadosAtuais() { return normalizarDados(obterDadosLocais() || CONFIG_PADRAO); }
 
-/* ---------- Sessão: não voltar às boas-vindas nem perder a tela ---------- */
+/* ---------- Sessão: não voltar às boas-vindas; reabrir na tela de início ---------- */
 function salvarSessao(parcial) {
   const s = { ...lerLocal(SESSAO_KEY, {}), ...parcial };
   gravarLocal(SESSAO_KEY, s);
@@ -118,12 +118,23 @@ function mostrarTela(id) {
   salvarSessao({ telaAtual: id });
 }
 
+/* Três temas: claro, escuro e Espiritual (grená/dourado/creme,
+   identidade Cristo Reina — pedido 30/12/2026). */
+const TEMAS_CONECTA = ["claro", "escuro", "espiritual"];
 function aplicarPreferencias(p = CONFIG_PADRAO.usuario.preferencias) {
-  document.body.classList.toggle("tema-escuro", p.tema === "escuro");
+  const tema = TEMAS_CONECTA.includes(p.tema) ? p.tema : "claro";
+  document.body.classList.toggle("tema-escuro", tema === "escuro");
+  document.body.classList.toggle("tema-espiritual", tema === "espiritual");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content",
+    tema === "escuro" ? "#071625" : tema === "espiritual" ? "#5c1220" : "#0a5d9b");
 }
 function alternarTema() {
   const d = dadosAtuais();
-  d.usuario.preferencias.tema = document.body.classList.contains("tema-escuro") ? "claro" : "escuro";
+  const atual = TEMAS_CONECTA.includes(d.usuario.preferencias.tema)
+    ? d.usuario.preferencias.tema : "claro";
+  d.usuario.preferencias.tema =
+    TEMAS_CONECTA[(TEMAS_CONECTA.indexOf(atual) + 1) % TEMAS_CONECTA.length];
   salvarDadosLocais(d);
   aplicarPreferencias(d.usuario.preferencias);
   if (typeof renderizarConfig === "function") renderizarConfig();
@@ -389,7 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
   testarArmazenamento();
   document.getElementById("btnIniciar")?.addEventListener("click", () => {
     entrarNoApp();
-    mostrarTela(lerSessao().telaAtual || "telaInicio");
+    mostrarTela("telaInicio");
   });
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-target]");
@@ -409,14 +420,23 @@ document.addEventListener("DOMContentLoaded", () => {
   aplicarGrupos(dadosIniciais.grupos, dadosIniciais.grupoSelecionado);
   atualizarTodosCamposGrupoOutro();
 
-  // Restaura a sessão: quem já entrou não volta às boas-vindas,
-  // mesmo se a página recarregar ao girar a tela ou minimizar.
+  // Quem já entrou não volta às boas-vindas. Ao fechar e reabrir o
+  // aplicativo, ele acorda na tela de início (decisão 30/12/2026);
+  // os rascunhos dos formulários continuam guardados e voltam ao
+  // abrir o formulário. Só minimizar e voltar, sem fechar, mantém
+  // a tela em uso, como nos outros aplicativos.
   const sessao = lerSessao();
   if (sessao.jaEntrou) {
     document.getElementById("telaBoasVindas").hidden = true;
     document.getElementById("appShell").hidden = false;
   }
-  mostrarTela(sessao.telaAtual || "telaInicio");
+  mostrarTela("telaInicio");
+  aplicarPreferencias(dadosIniciais.usuario.preferencias);
+  // Restauração do cache de navegação (voltar ao app) também acorda
+  // na tela de início, sem perder rascunhos.
+  window.addEventListener("pageshow", e => {
+    if (e.persisted && lerSessao().jaEntrou) mostrarTela("telaInicio");
+  });
   atualizarRelogio();
   setInterval(atualizarRelogio, 30000);
   carregarConfiguracoes().then(() => {

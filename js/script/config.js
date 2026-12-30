@@ -31,7 +31,16 @@ function renderizarConfig() {
       <select id="temaSelect">
         <option value="claro">Claro</option>
         <option value="escuro">Escuro</option>
+        <option value="espiritual">Espiritual</option>
       </select>
+    </div>
+    <div class="config-opcao">
+      <label for="alarmeSomCheck">Alerta sonoro padrão do alarme (som alto, repete até tocar em Entendi):</label>
+      <input type="checkbox" id="alarmeSomCheck">
+    </div>
+    <div class="config-opcao">
+      <span>Ouvir o som do alarme agora:</span>
+      <button type="button" class="secondary-button" id="testarSomAlarme">🔔 Testar som do alarme</button>
     </div>
     <div class="config-opcao">
       <label for="notifCheck">Notificações:</label>
@@ -44,11 +53,16 @@ function renderizarConfig() {
         <option value="en-US">English (US)</option>
       </select>
     </div>
-    <button type="button" id="salvarConfig">Salvar Configurações</button>
+    <button type="button" class="primary-button" id="salvarConfig">Salvar Configurações</button>
   `;
 
   const preferencias = dados.usuario.preferencias;
-  document.getElementById("temaSelect").value = preferencias.tema;
+  document.getElementById("temaSelect").value =
+    ["claro", "escuro", "espiritual"].includes(preferencias.tema) ? preferencias.tema : "claro";
+  document.getElementById("alarmeSomCheck").checked = preferencias.alarmeSom !== false;
+  document.getElementById("testarSomAlarme").addEventListener("click", () => {
+    if (typeof testarSomAlarme === "function") testarSomAlarme();
+  });
   document.getElementById("notifCheck").checked = Boolean(preferencias.notificacoes);
   document.getElementById("idiomaSelect").value = preferencias.idioma;
 
@@ -59,6 +73,7 @@ function renderizarConfig() {
 
     dadosAtualizados.usuario.preferencias.tema = document.getElementById("temaSelect").value;
     dadosAtualizados.usuario.preferencias.notificacoes = document.getElementById("notifCheck").checked;
+    dadosAtualizados.usuario.preferencias.alarmeSom = document.getElementById("alarmeSomCheck").checked;
     dadosAtualizados.usuario.preferencias.idioma = document.getElementById("idiomaSelect").value;
 
     salvarConfigLocal(dadosAtualizados);
