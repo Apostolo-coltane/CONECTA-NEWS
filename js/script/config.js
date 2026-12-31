@@ -106,15 +106,7 @@ function renderizarConfig() {
 
     <section class="config-secao" id="configPrivacidade" aria-labelledby="configPrivacidadeTitulo">
       <h3 id="configPrivacidadeTitulo">🔒 Privacidade e contagem</h3>
-      <p>Seus compromissos, contatos e anotações ficam <strong>neste
-      aparelho</strong> e não são compartilhados com outros usuários.</p>
-      <p class="field-hint">Para sabermos se a divulgação está alcançando
-      pessoas, contamos apenas <strong>totais anônimos de uso</strong>:
-      quantas vezes o aplicativo foi aberto, quantos toques houve em
-      "Quero ser fundador" e quantas instalações o navegador informou.
-      Não enviamos seu nome, telefone, e-mail, localização nem qualquer
-      conteúdo da sua agenda. Se o contador estiver fora do ar, o
-      aplicativo continua funcionando normalmente.</p>
+      <p>Seus compromissos, contatos e anotações ficam neste aparelho e não são compartilhados. Para acompanhar o crescimento do Conecta News, contamos apenas totais anônimos de uso: aberturas do aplicativo, cliques de fundador e instalações informadas pelo aparelho. Não enviamos seu nome, telefone, e-mail, localização nem qualquer conteúdo da sua agenda. Se o sistema de contagem estiver fora do ar, o aplicativo continua funcionando normalmente.</p>
     </section>
 
     <section class="config-secao config-identidade" id="configIdentidade" aria-labelledby="configIdentidadeTitulo">
