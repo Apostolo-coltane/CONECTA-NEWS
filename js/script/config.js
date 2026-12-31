@@ -25,38 +25,68 @@ function renderizarConfig() {
 
   telaConfig.innerHTML = `
     <button type="button" class="btn-voltar-inicio" data-target="telaInicio">← Início</button>
-    <h2>Configurações</h2>
-    <div class="config-opcao">
-      <label for="temaSelect">Tema:</label>
-      <select id="temaSelect">
-        <option value="claro">Claro</option>
-        <option value="escuro">Escuro</option>
-        <option value="espiritual">Espiritual</option>
-      </select>
+    <div class="screen-heading config-cabecalho">
+      <p class="eyebrow">Preferências</p>
+      <h2>Configurações</h2>
+      <p>Tudo reunido num só lugar, cada assunto na sua seção.</p>
     </div>
-    <div class="config-opcao">
-      <label for="alarmeSomCheck">Alerta sonoro padrão do alarme (som alto, repete até tocar em Entendi):</label>
-      <input type="checkbox" id="alarmeSomCheck">
-    </div>
-    <div class="config-opcao">
-      <span>Ouvir o som do alarme agora:</span>
-      <button type="button" class="secondary-button" id="testarSomAlarme">🔔 Testar som do alarme</button>
-    </div>
-    <div class="config-opcao">
-      <label for="notifCheck">Notificações:</label>
-      <input type="checkbox" id="notifCheck">
-    </div>
-    <div class="config-opcao">
-      <label for="idiomaSelect">Idioma:</label>
-      <select id="idiomaSelect">
-        <option value="pt-BR">Português (Brasil)</option>
-        <option value="en-US">English (US)</option>
-      </select>
-    </div>
-    <button type="button" class="primary-button" id="salvarConfig">Salvar Configurações</button>
+    <nav class="config-indice" aria-label="Seções das Configurações">
+      <a href="#configTemas">🎨 Temas</a>
+      <a href="#configAlarme">🔔 Alarme</a>
+      <a href="#configFaleConosco">✉️ Fale conosco</a>
+      <a href="#configIdentidade">🙏 Identidade</a>
+    </nav>
 
-    <section class="fale-conosco" aria-labelledby="faleConoscoTitulo">
-      <h3 id="faleConoscoTitulo">Fale conosco</h3>
+    <section class="config-secao" id="configTemas" aria-labelledby="configTemasTitulo">
+      <h3 id="configTemasTitulo">🎨 Temas e idioma</h3>
+      <div class="config-opcao">
+        <label for="temaSelect">Tema:</label>
+        <select id="temaSelect">
+          <option value="claro">Claro</option>
+          <option value="escuro">Escuro</option>
+          <option value="espiritual">Espiritual</option>
+        </select>
+      </div>
+      <div class="config-opcao">
+        <label for="idiomaSelect">Idioma:</label>
+        <select id="idiomaSelect">
+          <option value="pt-BR">Português (Brasil)</option>
+          <option value="en-US">English (US)</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="config-secao" id="configAlarme" aria-labelledby="configAlarmeTitulo">
+      <h3 id="configAlarmeTitulo">🔔 Alarme dos compromissos</h3>
+      <div class="config-opcao">
+        <label for="alarmeSomCheck">Alerta sonoro padrão do alarme (som alto, repete até tocar em Entendi):</label>
+        <input type="checkbox" id="alarmeSomCheck">
+      </div>
+      <div class="config-opcao">
+        <span>Ouvir o som do alarme agora:</span>
+        <button type="button" class="secondary-button" id="testarSomAlarme">🔔 Testar som do alarme</button>
+      </div>
+      <div class="config-opcao">
+        <label for="notifCheck">Notificações:</label>
+        <input type="checkbox" id="notifCheck">
+      </div>
+
+      <div class="alarme-fechado" aria-labelledby="alarmeFechadoTitulo">
+        <h4 id="alarmeFechadoTitulo">Alarme com o aplicativo fechado</h4>
+        <p id="statusAlarmeFechado">Verificando os avisos neste aparelho…</p>
+        <button type="button" class="secondary-button" id="ativarAlarmeFechado">
+          🔔 Ativar avisos com o aplicativo fechado</button>
+        <p class="field-hint">Como ainda não temos servidor, é possível que o
+        alarme não atue conforme o esperado com o aplicativo fechado.
+        Agradecemos a sua compreensão. Com o aplicativo aberto, o som alto
+        toca na hora do aviso; ao reabrir, o aviso atrasado aparece com som.</p>
+      </div>
+    </section>
+
+    <button type="button" class="primary-button config-salvar" id="salvarConfig">Salvar Configurações</button>
+
+    <section class="config-secao fale-conosco" id="configFaleConosco" aria-labelledby="faleConoscoTitulo">
+      <h3 id="faleConoscoTitulo">✉️ Fale conosco</h3>
       <p>Conte para a equipe do Conecta News: um problema, uma sugestão,
       um elogio ou outro assunto. Quem usa e é ouvido ajuda o aplicativo
       a melhorar.</p>
@@ -71,22 +101,15 @@ function renderizarConfig() {
       com a versão do Conecta News. <strong>Toque em enviar no seu e-mail
       para concluir</strong> — sem esse toque, nada é enviado. A resposta
       volta direto para o seu e-mail.</p>
+    </section>
+
+    <section class="config-secao config-identidade" id="configIdentidade" aria-labelledby="configIdentidadeTitulo">
+      <h3 id="configIdentidadeTitulo">🙏 Identidade</h3>
       <footer class="identidade-conecta">
         <strong>CONECTA NEWS</strong>
         <span>Comunicação que aproxima.<br>Organização que transforma.</span>
         <small>AGENDA VIRTUAL INTELIGENTE</small>
       </footer>
-    </section>
-
-    <section class="alarme-fechado" aria-labelledby="alarmeFechadoTitulo">
-      <h3 id="alarmeFechadoTitulo">Alarme com o aplicativo fechado</h3>
-      <p id="statusAlarmeFechado">Verificando o que este aparelho permite…</p>
-      <button type="button" class="secondary-button" id="ativarAlarmeFechado">
-        🔔 Ativar avisos com o aplicativo fechado</button>
-      <p class="field-hint">Sem servidor, nenhum navegador promete tocar o
-      alarme na hora exata com o aplicativo totalmente fechado. Fazemos o
-      máximo que o aparelho permite; com o aplicativo aberto, o som alto
-      toca na hora, e ao reabrir o aviso atrasado aparece com som.</p>
     </section>
   `;
 

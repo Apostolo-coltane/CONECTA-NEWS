@@ -272,3 +272,33 @@ body.tema-escuro .fale-conosco .field-hint,body.tema-escuro .alarme-fechado .fie
 body.tema-espiritual .fale-conosco,body.tema-espiritual .alarme-fechado{background:#fffaf0}
 body.tema-espiritual .fale-conosco h3,body.tema-espiritual .alarme-fechado h3{color:#5c1220}
 @media(max-width:640px){.fale-conosco-acoes{grid-template-columns:1fr}}
+
+/* ===== Configurações reorganizadas (ocorrência 30/12/2026) =====
+   Cada assunto na sua seção, tudo reunido e fácil de encontrar:
+   Temas e idioma, Alarme (som + aplicativo fechado), Fale conosco
+   e Identidade, com índice no topo. */
+.config-cabecalho{margin-bottom:.25rem}
+.config-indice{display:flex;flex-wrap:wrap;gap:.5rem}
+.config-indice a{flex:1 1 130px;padding:.6rem .7rem;border:1px solid var(--line);
+  border-radius:99px;background:var(--paper);color:var(--blue-dark);
+  font-weight:800;text-align:center;text-decoration:none;box-shadow:0 2px 8px #062a4614}
+.config-secao{display:grid;gap:.75rem;padding:1rem;border:1px solid var(--line);
+  border-radius:.85rem;background:var(--paper);box-shadow:var(--shadow);
+  scroll-margin-top:90px}
+.config-secao>h3{margin:.1rem 0 .15rem;color:var(--blue-dark)}
+.config-secao .config-opcao{box-shadow:none}
+.config-salvar{width:100%}
+.config-secao .alarme-fechado{padding:.9rem;border:1px solid var(--line);
+  border-radius:.65rem;background:var(--bg);box-shadow:none}
+.config-secao .alarme-fechado h4{margin:.1rem 0 .5rem;color:var(--blue-dark)}
+.config-identidade .identidade-conecta{margin-top:0}
+body.tema-escuro .config-secao,body.tema-escuro .config-indice a{background:#11263a}
+body.tema-escuro .config-secao>h3,body.tema-escuro .config-indice a,
+body.tema-escuro .config-secao .alarme-fechado h4{color:#9fd3f5}
+body.tema-escuro .config-secao .alarme-fechado{background:#1c344a}
+body.tema-escuro .config-secao .alarme-fechado p{color:#e5eff6}
+body.tema-escuro .config-secao .alarme-fechado .field-hint{color:#a6bbca}
+body.tema-espiritual .config-secao,body.tema-espiritual .config-indice a{background:#fffaf0}
+body.tema-espiritual .config-secao>h3,body.tema-espiritual .config-indice a,
+body.tema-espiritual .config-secao .alarme-fechado h4{color:#5c1220}
+body.tema-espiritual .config-secao .alarme-fechado{background:#f7f0e1}

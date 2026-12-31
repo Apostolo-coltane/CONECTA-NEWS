@@ -483,27 +483,21 @@ function deveNotificarSegundoPlano(entrada, agora = new Date()) {
   const limite = new Date(new Date(entrada.inicioISO).getTime() + 60 * 60000);
   return agora >= aviso && agora <= limite;
 }
-/* Texto honesto do que funciona neste aparelho (sem promessa falsa). */
+/* Texto simples ao usuário (ocorrência 30/12/2026): a explicação
+   técnica pertence a nós e fica na documentação interna
+   (docs/05_-_ALARME_FECHADO_E_PUSH_FUTURO.MD). Aqui, só o que a
+   pessoa precisa saber, com honestidade e gentileza. */
 function textoStatusAlarmeFechado(cap = {}) {
   const linhas = [];
   if (cap.notificacao === "granted")
-    linhas.push("✅ Notificações permitidas neste aparelho.");
+    linhas.push("✅ Avisos permitidos neste aparelho.");
   else if (cap.notificacao === "denied")
-    linhas.push("🚫 Notificações bloqueadas: permita nas configurações do navegador/aplicativo para receber avisos fora do Conecta News.");
+    linhas.push("🚫 Avisos bloqueados neste aparelho. Para receber avisos fora do Conecta News, permita as notificações nas configurações do aparelho.");
   else if (cap.notificacao === "default")
-    linhas.push("🔔 Notificações ainda não permitidas: toque no botão abaixo para ativar.");
+    linhas.push("🔔 Avisos ainda não ativados: toque no botão abaixo para ativar.");
   else
-    linhas.push("🚫 Este navegador não tem notificações: o aviso aparece só dentro do aplicativo.");
-  if (cap.triggers)
-    linhas.push("✅ Este aparelho aceita agendar a notificação para a hora exata do aviso, mesmo com o aplicativo fechado.");
-  else
-    linhas.push("ℹ️ Agendamento na hora exata com o aplicativo fechado não é oferecido por este navegador (o recurso foi descontinuado antes do lançamento).");
-  if (cap.periodicSync && cap.periodicSyncPermitido)
-    linhas.push("✅ Verificação em segundo plano ativa: o navegador pode acordar o aplicativo de tempos em tempos (em geral a cada 12 horas ou mais, ele decide) para conferir compromissos vencidos. Não é na hora exata.");
-  else if (cap.periodicSync)
-    linhas.push("ℹ️ Verificação em segundo plano disponível neste navegador, mas só com o Conecta News instalado na tela inicial e usado com frequência.");
-  else
-    linhas.push("ℹ️ Este aparelho/navegador não tem verificação em segundo plano (comum no iPhone e no Firefox).");
+    linhas.push("ℹ️ Neste aparelho, o aviso aparece dentro do aplicativo.");
+  linhas.push("Como ainda não temos servidor, é possível que o alarme não atue conforme o esperado com o aplicativo fechado. Agradecemos a sua compreensão.");
   linhas.push("🔊 Com o aplicativo aberto, o som alto toca na hora do aviso. Ao reabrir, o aviso atrasado aparece e o som toca.");
   return linhas.join("\n");
 }
