@@ -348,6 +348,7 @@ async function prepararAlarmeCompromisso(dados) {
   if (Notification.permission === "default") {
     try { await Notification.requestPermission(); } catch { /* segue no aviso interno */ }
   }
+  sincronizarAlarmesSegundoPlano();
   if (Notification.permission === "denied") {
     mostrarAvisoNoApp("⏰ Notificações desligadas:",
       "o aviso do compromisso aparecerá aqui dentro do app. Para receber também fora dele, permita as notificações nas configurações do navegador/aplicativo.");
@@ -422,8 +423,247 @@ if (typeof document !== "undefined") {
     // Verificação periódica com o app aberto/instalado e ao voltar a ele,
     // mais a verificação agendada para a hora exata do próximo aviso.
     verificarAlarmes();
+    // Espelha os alarmes para o segundo plano e mostra, nas
+    // Configurações, o que este aparelho permite com o app fechado.
+    sincronizarAlarmesSegundoPlano();
+    atualizarStatusAlarmeFechado();
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) sincronizarAlarmesSegundoPlano();
+    });
+    window.addEventListener("pagehide", () => sincronizarAlarmesSegundoPlano());
     setInterval(() => verificarAlarmes(), 10000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) verificarAlarmes(); });
     window.addEventListener("focus", () => verificarAlarmes());
   });
+}
+
+/* ---------- Alarme com o aplicativo fechado (30/12/2026) ----------
+   Pergunta do Apóstolo: dá para o aplicativo fechado tocar o alarme?
+   Resposta honesta, pesquisada: sem servidor, nenhum navegador
+   promete isso na hora exata.
+   - Notification Triggers (showTrigger/TimestampTrigger), que
+     agendaria a notificação no aparelho, teve o desenvolvimento
+     encerrado pelo Chrome e nunca foi lançado: só existe atrás de
+     flag experimental. Implementamos com detecção: se um aparelho
+     um dia suportar, o aviso é agendado para a hora exata.
+   - Periodic Background Sync (Chromium, aplicativo instalado)
+     acorda o service worker de tempos em tempos — o navegador
+     decide, em geral a cada 12 horas ou mais, conforme o uso.
+     Não é relógio: serve para conferir e avisar se algo venceu.
+   - Background Sync (uma vez) confere quando a conexão volta.
+   - O service worker não lê o localStorage: a agenda de alarmes é
+     espelhada no IndexedDB a cada salvamento, e é lá que ele
+     confere os compromissos guardados ao acordar.
+   - Com o aplicativo aberto, o som alto toca na hora; ao reabrir,
+     o aviso atrasado aparece com som (janela de 60 min).
+   - O caminho completo é servidor + Web Push (documentado em
+     docs/05_-_ALARME_FECHADO_E_PUSH_FUTURO.MD): o servidor acorda
+     na hora do aviso e empurra a notificação. Não implementado
+     aqui porque exige backend, chaves VAPID e consentimento. */
+function planejarAlarmesSegundoPlano(lista, agora = new Date()) {
+  return (lista || []).map(c => {
+    const aviso = instanteAlarme(c);
+    const inicio = instanteCompromisso(c);
+    if (!aviso || !inicio) return null;
+    if (agora > new Date(inicio.getTime() + 60 * 60000)) return null; // velho demais
+    return {
+      id: String(c.id || ""), titulo: String(c.titulo || "Compromisso"),
+      horario: String(c.horario || ""), alarmeMinutos: Number(c.alarmeMinutos) || null,
+      avisoISO: aviso.toISOString(), inicioISO: inicio.toISOString(),
+      disparadoPara: c.alarmeDisparadoPara || null,
+      tag: "conecta-alarme-" + String(c.id || "")
+    };
+  }).filter(Boolean).sort((a, b) => a.avisoISO.localeCompare(b.avisoISO));
+}
+function deveNotificarSegundoPlano(entrada, agora = new Date()) {
+  if (!entrada?.avisoISO || !entrada?.inicioISO) return false;
+  if (entrada.disparadoPara === entrada.avisoISO) return false;
+  if (entrada.notificadoPara === entrada.avisoISO) return false;
+  const aviso = new Date(entrada.avisoISO);
+  const limite = new Date(new Date(entrada.inicioISO).getTime() + 60 * 60000);
+  return agora >= aviso && agora <= limite;
+}
+/* Texto honesto do que funciona neste aparelho (sem promessa falsa). */
+function textoStatusAlarmeFechado(cap = {}) {
+  const linhas = [];
+  if (cap.notificacao === "granted")
+    linhas.push("✅ Notificações permitidas neste aparelho.");
+  else if (cap.notificacao === "denied")
+    linhas.push("🚫 Notificações bloqueadas: permita nas configurações do navegador/aplicativo para receber avisos fora do Conecta News.");
+  else if (cap.notificacao === "default")
+    linhas.push("🔔 Notificações ainda não permitidas: toque no botão abaixo para ativar.");
+  else
+    linhas.push("🚫 Este navegador não tem notificações: o aviso aparece só dentro do aplicativo.");
+  if (cap.triggers)
+    linhas.push("✅ Este aparelho aceita agendar a notificação para a hora exata do aviso, mesmo com o aplicativo fechado.");
+  else
+    linhas.push("ℹ️ Agendamento na hora exata com o aplicativo fechado não é oferecido por este navegador (o recurso foi descontinuado antes do lançamento).");
+  if (cap.periodicSync && cap.periodicSyncPermitido)
+    linhas.push("✅ Verificação em segundo plano ativa: o navegador pode acordar o aplicativo de tempos em tempos (em geral a cada 12 horas ou mais, ele decide) para conferir compromissos vencidos. Não é na hora exata.");
+  else if (cap.periodicSync)
+    linhas.push("ℹ️ Verificação em segundo plano disponível neste navegador, mas só com o Conecta News instalado na tela inicial e usado com frequência.");
+  else
+    linhas.push("ℹ️ Este aparelho/navegador não tem verificação em segundo plano (comum no iPhone e no Firefox).");
+  linhas.push("🔊 Com o aplicativo aberto, o som alto toca na hora do aviso. Ao reabrir, o aviso atrasado aparece e o som toca.");
+  return linhas.join("\n");
+}
+if (typeof globalThis !== "undefined" && globalThis.ConectaImportacaoAlarmes) {
+  Object.assign(globalThis.ConectaImportacaoAlarmes, {
+    planejarAlarmesSegundoPlano, deveNotificarSegundoPlano, textoStatusAlarmeFechado
+  });
+}
+
+/* Espelho da agenda de alarmes no IndexedDB (o service worker lê daqui). */
+const ALARME_DB_NOME = "conecta-news-alarme";
+const ALARME_DB_STORE = "alarmes";
+function abrirBancoAlarmes() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") { reject(new Error("sem IndexedDB")); return; }
+    const pedido = indexedDB.open(ALARME_DB_NOME, 1);
+    pedido.onupgradeneeded = () => {
+      if (!pedido.result.objectStoreNames.contains(ALARME_DB_STORE))
+        pedido.result.createObjectStore(ALARME_DB_STORE, { keyPath: "id" });
+    };
+    pedido.onsuccess = () => resolve(pedido.result);
+    pedido.onerror = () => reject(pedido.error);
+  });
+}
+function transacaoAlarmes(db, modo, operacao) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(ALARME_DB_STORE, modo);
+    const pedido = operacao(tx.objectStore(ALARME_DB_STORE));
+    tx.oncomplete = () => resolve(pedido?.result);
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+async function gravarAlarmesIDB(entradas) {
+  const db = await abrirBancoAlarmes();
+  try {
+    const anteriores = await transacaoAlarmes(db, "readonly", s => s.getAll()) || [];
+    const notificados = new Map(anteriores
+      .filter(e => e.notificadoPara).map(e => [e.id + "|" + e.avisoISO, e.notificadoPara]));
+    const completas = entradas.map(e => ({
+      ...e, notificadoPara: notificados.get(e.id + "|" + e.avisoISO) || null
+    }));
+    await transacaoAlarmes(db, "readwrite", s => { s.clear(); completas.forEach(e => s.put(e)); });
+    return completas;
+  } finally { db.close?.(); }
+}
+
+async function capacidadesAlarmeFechado() {
+  const cap = {
+    notificacao: typeof Notification !== "undefined" ? Notification.permission : "indisponivel",
+    triggers: typeof Notification !== "undefined" &&
+      "showTrigger" in Notification.prototype && typeof TimestampTrigger !== "undefined",
+    instalado: (typeof window !== "undefined" &&
+      window.matchMedia?.("(display-mode: standalone)").matches) ||
+      (typeof navigator !== "undefined" && navigator.standalone === true),
+    serviceWorker: false, periodicSync: false, periodicSyncPermitido: false, sync: false
+  };
+  try {
+    const reg = "serviceWorker" in navigator
+      ? await navigator.serviceWorker.getRegistration() : null;
+    if (reg) {
+      cap.serviceWorker = true;
+      cap.periodicSync = "periodicSync" in reg;
+      cap.sync = "sync" in reg;
+      if (cap.periodicSync && navigator.permissions?.query) {
+        const permissao = await navigator.permissions.query({ name: "periodic-background-sync" });
+        cap.periodicSyncPermitido = permissao.state === "granted";
+      }
+    }
+  } catch { /* mantém o que deu para detectar */ }
+  return cap;
+}
+async function atualizarStatusAlarmeFechado() {
+  const el = typeof document !== "undefined" && document.getElementById("statusAlarmeFechado");
+  if (!el) return null;
+  const cap = await capacidadesAlarmeFechado();
+  el.textContent = textoStatusAlarmeFechado(cap);
+  return cap;
+}
+/* Botão nas Configurações: gesto do usuário, momento certo de pedir
+   a permissão e de registrar as verificações em segundo plano. */
+async function ativarAlarmeFechado() {
+  desbloquearAudioAlarme();
+  if (typeof Notification !== "undefined" && Notification.permission === "default") {
+    try { await Notification.requestPermission(); } catch { /* segue sem permissão */ }
+  }
+  await sincronizarAlarmesSegundoPlano();
+  return capacidadesAlarmeFechado();
+}
+/* Onde o aparelho suporta Notification Triggers, agenda a
+   notificação para a hora exata e cancela agendamentos velhos. */
+async function agendarTriggersAlarme(reg, entradas, agora = new Date()) {
+  const cap = await capacidadesAlarmeFechado();
+  if (!reg?.showNotification || !cap.triggers || cap.notificacao !== "granted") return 0;
+  const futuros = entradas.filter(e =>
+    new Date(e.avisoISO) > agora && e.disparadoPara !== e.avisoISO);
+  try {
+    const existentes = await reg.getNotifications({ includeTriggered: true });
+    existentes.forEach(n => {
+      // Só cancela agendadas (ainda não mostradas); notificação já
+      // exibida fica para o usuário ver.
+      if (n.tag?.startsWith("conecta-alarme-") && n.showTrigger &&
+          !futuros.some(e => e.tag === n.tag &&
+            n.showTrigger.timestamp === new Date(e.avisoISO).getTime()))
+        n.close();
+    });
+    let agendados = 0;
+    for (const e of futuros) {
+      const jaAgendada = existentes.some(n => n.tag === e.tag && n.showTrigger &&
+        n.showTrigger.timestamp === new Date(e.avisoISO).getTime());
+      if (jaAgendada) continue;
+      await reg.showNotification(`⏰ ${e.titulo}`, {
+        body: `Compromisso começa às ${e.horario} (${rotuloAlarme(e.alarmeMinutos)}).`,
+        tag: e.tag, icon: "assets/icons/icon-192.png", badge: "assets/icons/icon-192.png",
+        requireInteraction: true, silent: false, vibrate: [300, 120, 300, 120, 300],
+        showTrigger: new TimestampTrigger(new Date(e.avisoISO).getTime()),
+        data: { url: "./index.html" }
+      });
+      agendados++;
+    }
+    return agendados;
+  } catch { return 0; }
+}
+async function registrarSyncsAlarme(reg, entradas) {
+  if (!reg || !entradas.length) return;
+  try {
+    if ("periodicSync" in reg && navigator.permissions?.query) {
+      const permissao = await navigator.permissions.query({ name: "periodic-background-sync" });
+      if (permissao.state === "granted")
+        await reg.periodicSync.register("conecta-alarme-periodico",
+          { minInterval: 12 * 60 * 60 * 1000 });
+    }
+  } catch { /* navegador não permitiu: segue sem */ }
+  try {
+    if ("sync" in reg) await reg.sync.register("conecta-alarme-verificar");
+  } catch { /* idem */ }
+}
+let sincronizandoAlarmes = false;
+let sincronizacaoAlarmesPendente = false;
+async function sincronizarAlarmesSegundoPlano(lista) {
+  if (sincronizandoAlarmes) { sincronizacaoAlarmesPendente = true; return; }
+  sincronizandoAlarmes = true;
+  try {
+    const compromissos = lista || (typeof carregarCompromissos === "function"
+      ? carregarCompromissos() : []);
+    const entradas = planejarAlarmesSegundoPlano(compromissos);
+    let completas = entradas;
+    try { completas = await gravarAlarmesIDB(entradas); } catch { /* sem IDB, segue */ }
+    const reg = "serviceWorker" in navigator
+      ? await navigator.serviceWorker.getRegistration().catch(() => null) : null;
+    if (reg?.active)
+      reg.active.postMessage({ tipo: "sincronizar-alarmes", alarmes: completas });
+    await agendarTriggersAlarme(reg, completas);
+    await registrarSyncsAlarme(reg, completas);
+  } catch { /* segundo plano é reforço, nunca trava o aplicativo */ }
+  finally {
+    sincronizandoAlarmes = false;
+    if (sincronizacaoAlarmesPendente) {
+      sincronizacaoAlarmesPendente = false;
+      sincronizarAlarmesSegundoPlano();
+    }
+  }
 }

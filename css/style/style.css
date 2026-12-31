@@ -244,3 +244,31 @@ body.tema-espiritual .storage-warning,body.tema-espiritual .aviso-alarme{
   background:#fdf3d8;color:#6b4a00;border-color:#d4a017}
 body.tema-espiritual a{color:#7b1e2b}
 body.tema-espiritual .card-actions a{color:#5c1220}
+
+/* ===== Fale conosco + alarme fechado (30/12/2026) =====
+   Identidade institucional estabelecida pelo Apóstolo:
+   CONECTA NEWS / Comunicação que aproxima. Organização que transforma.
+   / AGENDA VIRTUAL INTELIGENTE — preservar em todas as etapas. */
+#telaConfig{display:grid;gap:.75rem}
+#telaConfig h2{margin:.2rem 0}
+.fale-conosco,.alarme-fechado{padding:1rem;border:1px solid var(--line);
+  border-radius:.85rem;background:var(--paper);box-shadow:var(--shadow)}
+.fale-conosco h3,.alarme-fechado h3{margin:.1rem 0 .5rem;color:var(--blue-dark)}
+.fale-conosco p,.alarme-fechado p{margin:.35rem 0 .8rem;color:var(--ink)}
+.fale-conosco-acoes{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.8rem}
+.fale-conosco-acoes a{display:grid;place-items:center;text-align:center;text-decoration:none}
+.identidade-conecta{display:grid;justify-items:center;gap:.25rem;margin-top:1rem;
+  padding:1rem .8rem;border-top:3px solid #d4a017;border-radius:0 0 .6rem .6rem;
+  background:linear-gradient(145deg,#7b1e2b,#5c1220);color:#fffaf0;text-align:center}
+.identidade-conecta strong{font-size:1.15rem;letter-spacing:.14em}
+.identidade-conecta span{font-style:italic;color:#f3ddba}
+.identidade-conecta small{font-size:.68rem;font-weight:800;letter-spacing:.22em;color:#f2bd5b}
+#statusAlarmeFechado{white-space:pre-line}
+.alarme-fechado .secondary-button{width:100%;margin-bottom:.8rem}
+body.tema-escuro .fale-conosco,body.tema-escuro .alarme-fechado{background:#11263a}
+body.tema-escuro .fale-conosco h3,body.tema-escuro .alarme-fechado h3{color:#9fd3f5}
+body.tema-escuro .fale-conosco p,body.tema-escuro .alarme-fechado p{color:#e5eff6}
+body.tema-escuro .fale-conosco .field-hint,body.tema-escuro .alarme-fechado .field-hint{color:#a6bbca}
+body.tema-espiritual .fale-conosco,body.tema-espiritual .alarme-fechado{background:#fffaf0}
+body.tema-espiritual .fale-conosco h3,body.tema-espiritual .alarme-fechado h3{color:#5c1220}
+@media(max-width:640px){.fale-conosco-acoes{grid-template-columns:1fr}}

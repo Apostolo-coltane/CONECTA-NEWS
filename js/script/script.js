@@ -7,6 +7,10 @@
    - grupos vivem dentro dos formulários (Contatos, Agenda, Anotações);
    - persistência reforçada: sessão (já entrou + tela atual), rascunhos
      dos formulários e salvamento verificado a cada alteração. */
+/* Versão exibida e enviada automaticamente no "Fale conosco".
+   Ao republicar, atualizar junto com CACHE_NAME em sw.js. */
+const CONECTA_NEWS_VERSAO = "1.1";
+const CONECTA_NEWS_BUILD = "2026.12.30";
 const CONECTA_DATA_KEY = "conectaNewsData";
 const SESSAO_KEY = "conectaNewsSessao";
 const RASCUNHOS_KEY = "conectaNewsRascunhos";

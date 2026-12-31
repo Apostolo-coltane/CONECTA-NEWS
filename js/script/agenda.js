@@ -17,6 +17,11 @@ function carregarCompromissos() {
 function salvarCompromissos(c) {
   if (typeof gravarLocal === "function") gravarLocal(compromissosKey, c);
   else localStorage.setItem(compromissosKey, JSON.stringify(c));
+  // Espelha os alarmes para o service worker (alarme com o app fechado):
+  // ele não lê o localStorage, então a agenda é copiada para o IndexedDB
+  // a cada salvamento — criar, editar, excluir ou marcar como disparado.
+  if (typeof sincronizarAlarmesSegundoPlano === "function")
+    sincronizarAlarmesSegundoPlano(c);
 }
 function dataHojeISO() {
   const d = new Date();
