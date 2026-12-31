@@ -249,7 +249,13 @@ body.tema-espiritual .card-actions a{color:#5c1220}
    Identidade institucional estabelecida pelo Apóstolo:
    CONECTA NEWS / Comunicação que aproxima. Organização que transforma.
    / AGENDA VIRTUAL INTELIGENTE — preservar em todas as etapas. */
-#telaConfig{display:grid;gap:.75rem}
+/* Correção 31/12/2026 (telas do Apóstolo): o grid das Configurações
+   vale só com a tela ativa. Sem o ".ativa", o seletor por ID vencia
+   o ".tela{display:none}" e as Configurações vazavam para baixo de
+   todas as telas. A regra seguinte trava a invariante da navegação:
+   tela sem ".ativa" nunca aparece. */
+#telaConfig.ativa{display:grid;gap:.75rem}
+.tela:not(.ativa){display:none!important}
 #telaConfig h2{margin:.2rem 0}
 .fale-conosco,.alarme-fechado{padding:1rem;border:1px solid var(--line);
   border-radius:.85rem;background:var(--paper);box-shadow:var(--shadow)}
