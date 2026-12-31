@@ -34,6 +34,7 @@ function renderizarConfig() {
       <a href="#configTemas">🎨 Temas</a>
       <a href="#configAlarme">🔔 Alarme</a>
       <a href="#configFaleConosco">✉️ Fale conosco</a>
+      <a href="#configPrivacidade">🔒 Privacidade</a>
       <a href="#configIdentidade">🙏 Identidade</a>
     </nav>
 
@@ -101,6 +102,19 @@ function renderizarConfig() {
       com a versão do Conecta News. <strong>Toque em enviar no seu e-mail
       para concluir</strong> — sem esse toque, nada é enviado. A resposta
       volta direto para o seu e-mail.</p>
+    </section>
+
+    <section class="config-secao" id="configPrivacidade" aria-labelledby="configPrivacidadeTitulo">
+      <h3 id="configPrivacidadeTitulo">🔒 Privacidade e contagem</h3>
+      <p>Seus compromissos, contatos e anotações ficam <strong>neste
+      aparelho</strong> e não são compartilhados com outros usuários.</p>
+      <p class="field-hint">Para sabermos se a divulgação está alcançando
+      pessoas, contamos apenas <strong>totais anônimos de uso</strong>:
+      quantas vezes o aplicativo foi aberto, quantos toques houve em
+      "Quero ser fundador" e quantas instalações o navegador informou.
+      Não enviamos seu nome, telefone, e-mail, localização nem qualquer
+      conteúdo da sua agenda. Se o contador estiver fora do ar, o
+      aplicativo continua funcionando normalmente.</p>
     </section>
 
     <section class="config-secao config-identidade" id="configIdentidade" aria-labelledby="configIdentidadeTitulo">
